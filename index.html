@@ -1,0 +1,1685 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Appian Automotive - SCM Dashboard</title>
+    <!-- Load Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        /* Using a common sans-serif font like Inter */
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap');
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #f3f4f6; /* gray-100 */
+        }
+        /* Custom scrollbar */
+        ::-webkit-scrollbar {
+            width: 6px;
+            height: 6px;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #d1d5db; /* gray-300 */
+            border-radius: 10px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #9ca3af; /* gray-400 */
+        }
+        /* Style for the active nav item - Light Theme */
+        .nav-item.active {
+            background-color: #e0f2fe; /* light blue bg */
+            border-left: 4px solid #2563eb; /* blue-600 */
+            padding-left: 12px; /* 16px - 4px */
+            color: #2563eb; /* blue-600 */
+        }
+        .nav-item.active svg {
+             color: #2563eb; /* blue-600 */
+        }
+        /* Tab styles */
+        .tab-button.active {
+            border-bottom-color: #2563eb; /* blue-600 */
+            color: #2563eb; /* blue-600 */
+        }
+        
+        /* Match line rendering */
+        .match-line {
+            position: relative; padding: 10px; border: 1px dashed #9ca3af; border-radius: 8px; /* gray-400 */
+        }
+        .match-line.mismatch { border-color: #ef4444; background-color: #fee2e2; /* red-500, red-50 */ }
+        .match-line.match { border-color: #22c55e; background-color: #f0fdf4; /* green-500, green-50 */ }
+        .match-line-icon { position: absolute; top: -12px; right: 8px; background: white; padding: 2px; }
+    </style>
+</head>
+<body class="bg-gray-100">
+
+    <div class="flex h-screen bg-gray-100 text-gray-800">
+        <!-- Sidebar Navigation - Light Theme -->
+        <nav class="w-64 flex-shrink-0 flex flex-col bg-white border-r border-gray-200">
+            <!-- Brand Header -->
+            <div class="flex items-center justify-center h-16 border-b border-gray-200 px-4">
+                 <svg class="w-8 h-8 text-blue-600" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M8.25 18.75a1.5 1.5 0 01-3 0m3 0a1.5 1.5 0 00-3 0m3 0h6m-9 0H3.375a1.125 1.125 0 01-1.125-1.125V14.25m17.25 4.5a1.5 1.5 0 01-3 0m3 0a1.5 1.5 0 00-3 0m3 0h1.125c.621 0 1.125-.504 1.125-1.125V14.25m-17.25 4.5h16.5M3.375 14.25l1.006-6.007c.108-.64.664-1.12 1.306-1.12h11.416c.642 0 1.198.48 1.306 1.12l1.006 6.007M6.75 7.5l.75 3M17.25 7.5l-.75 3" />
+                </svg>                 
+                <span class="ml-2 text-xl font-bold text-gray-800">Appian Automotive</span>
+            </div>
+            
+            <!-- Nav Items -->
+            <div class="flex-1 overflow-y-auto">
+                <ul class="py-4">
+                    <li class="px-4 py-3 nav-item flex items-center space-x-3 text-gray-600 hover:bg-gray-100 hover:text-gray-900 cursor-pointer" onclick="navigateTo('view-home', this)">
+                        <svg class="w-6 h-6" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" d="M2.25 12l8.954-8.955c.44-.439 1.152-.439 1.591 0L21.75 12M4.5 9.75v10.125c0 .621.504 1.125 1.125 1.125H9.75v-4.875c0-.621.504-1.125 1.125-1.125h2.25c.621 0 1.125.504 1.125 1.125V21h4.125c.621 0 1.125-.504 1.125-1.125V9.75M8.25 21h8.25" /></svg>
+                        <span>Home</span>
+                    </li>
+                     <li class="px-4 py-3 nav-item flex items-center space-x-3 text-gray-600 hover:bg-gray-100 hover:text-gray-900 cursor-pointer" onclick="navigateTo('view-supplier-lifecycle', this)">
+                        <svg class="w-6 h-6" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" d="M18 18.72a9.094 9.094 0 003.741-.479 3 3 0 00-4.682-2.72m.94 3.198l.001.031c0 .225-.012.447-.037.666A11.944 11.944 0 0112 21c-2.17 0-4.207-.576-5.963-1.584A6.062 6.062 0 016 18.719m12 0a5.971 5.971 0 00-.941-3.197m0 0A5.995 5.995 0 0012 12.75a5.995 5.995 0 00-5.058 2.772m0 0a3 3 0 00-4.681 2.72 8.986 8.986 0 003.74.477m.94-3.197a5.971 5.971 0 00-.94 3.197M15 6.75a3 3 0 11-6 0 3 3 0 016 0zm6 3a2.25 2.25 0 11-4.5 0 2.25 2.25 0 014.5 0zm-13.5 0a2.25 2.25 0 11-4.5 0 2.25 2.25 0 014.5 0z" /></svg>
+                        <span>Suppliers</span>
+                    </li>
+                    <li class="px-4 py-3 nav-item flex items-center space-x-3 text-gray-600 hover:bg-gray-100 hover:text-gray-900 cursor-pointer" onclick="navigateTo('view-dashboard', this)">
+                        <svg class="w-6 h-6" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" d="M9.594 3.94c.09-.542.56-.94 1.11-.94h2.593c.55 0 1.02.398 1.11.94l.213 1.281c.063.374.313.686.645.87.074.04.147.083.22.127.324.196.72.257 1.075.124l1.217-.456c.476-.178.986.13 1.161.608l1.224 2.118c.176.303.012.678-.317.8CB.33-.185.683-.348 1.045-.486.362-.139.754-.142 1.116.004l1.217.456c.476.178.678.718.5.118l-1.224-2.118a.678.678 0 00-.86-.317l-1.217.456c-.355.133-.751.072-1.075-.124a6.76 6.76 0 00-.22-.127c-.332-.184-.582-.496-.645-.87L15.405 3.94c-.09-.542-.56-.94-1.11-.94h-2.593c-.55 0-1.02.398-1.11.94l-.213 1.281c-.063.374-.313.686-.645.87-.074.04-.147.083-.22.127-.324.196-.72.257-1.075.124l-1.217-.456c-.476-.178-.986.13-1.161.608l-1.224 2.118c-.176.303-.012.678.317.849.33-.185.683-.348 1.045-.486.362-.139.754-.142 1.116.004l1.217.456c.476.178.678.718.5.118l-1.224-2.118a.678.678 0 00-.86-.317l-1.217.456c-.355.133-.751.072-1.075-.124a6.76 6.76 0 00-.22-.127c-.332-.184-.582-.496-.645-.87L8.406 3.94zM12 13.5a1.5 1.5 0 100-3 1.5 1.5 0 000 3z" /><path stroke-linecap="round" stroke-linejoin="round" d="M12 6.75a5.25 5.25 0 110 10.5 5.25 5.25 0 010-10.5zM12 18.75c-2.618 0-4.75-2.23-4.75-5s2.132-5 4.75-5 4.75 2.23 4.75 5-2.132 5-4.75 5z" /></svg>
+                        <span>Engineering</span>
+                    </li>
+                    <li class="px-4 py-3 nav-item flex items-center space-x-3 text-gray-600 hover:bg-gray-100 hover:text-gray-900 cursor-pointer" onclick="navigateTo('view-qa-dashboard', this)">
+                        <svg class="w-6 h-6" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" d="M9 12.75L11.25 15 15 9.75m-3-7.036A11.959 11.959 0 013.598 6 11.99 11.99 0 003 9.749c0 5.592 3.824 10.29 9 11.623 5.176-1.332 9-6.03 9-11.623 0-1.604-.38-3.112-1.048-4.43m-1.956-2.36a11.95 11.95 0 00-1.956 2.36m0 0A11.95 11.95 0 0112 2.25c-2.65 0-5.113 1.02-6.998 2.684m13.996 0A11.95 11.95 0 0012 2.25c-2.65 0-5.113 1.02-6.998 2.684m13.996 0L20.402 6" /></svg>
+                        <span>Quality</span>
+                    </li>
+                    <li class="px-4 py-3 nav-item flex items-center space-x-3 text-gray-600 hover:bg-gray-100 hover:text-gray-900 cursor-pointer" onclick="navigateTo('view-whs-dashboard', this)">
+                        <svg class="w-6 h-6" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" d="M20.25 7.5l-.625 10.632a2.25 2.25 0 01-2.247 2.118H6.622a2.25 2.25 0 01-2.247-2.118L3.75 7.5M10 11.25h4M3.375 7.5h17.25c.621 0 1.125-.504 1.125-1.125V6.375c0-.621-.504-1.125-1.125-1.125H3.375c-.621 0-1.125.504-1.125 1.125v.001c0 .621.504 1.125 1.125 1.125z" /></svg>
+                        <span>Warehouse</span>
+                    </li>
+                    <li class="px-4 py-3 nav-item flex items-center space-x-3 text-gray-600 hover:bg-gray-100 hover:text-gray-900 cursor-pointer" onclick="navigateTo('view-fin-dashboard', this)">
+                        <svg class="w-6 h-6" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" d="M2.25 18.75a60.07 60.07 0 0115.797 2.101c.727.198 1.453-.342 1.453-1.096V18.75M3.75 4.5v.75A.75.75 0 013 6h-.75m0 0v-.75A.75.75 0 013 4.5h.75m0 0H21m-1.5 0v.75A.75.75 0 0021 6h.75m0 0v-.75a.75.75 0 00-.75-.75h-.75m-15 15l15-15m-15 0H3m15 0h.75M3 18.75h.75m15 0h.75M3 18.75A.75.75 0 003.75 18h.75m13.5 0h.75a.75.75 0 00.75-.75v-.75M3 18.75v-.75A.75.75 0 013.75 18h.75M3 12h18M3 12a.75.75 0 01.75-.75h.75m13.5 0h.75a.75.75 0 01.75.75v.75M3 12v.75a.75.75 0 00.75.75h.75m13.5 0h.75a.75.75 0 00.75-.75V12m-15 0v-.75a.75.75 0 01.75-.75h.75M21 12v.75a.75.75 0 01-.75.75h-.75m-15 0h15" /></svg>
+                        <span>Finance</span>
+                    </li>
+                 </ul>
+            </div>
+        </nav>
+
+        <!-- Main Content Area -->
+        <div class="flex-1 flex flex-col h-screen overflow-hidden">
+            <!-- Top Header -->
+            <header class="h-16 bg-white border-b border-gray-200 flex items-center justify-between px-6">
+                <div class="flex items-center">
+                    <button class="text-gray-500 md:hidden"> <!-- Hamburger for mobile -->
+                        <svg class="w-6 h-6" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" d="M3.75 6.75h16.5M3.75 12h16.5m-16.5 5.25h16.5" /></svg>
+                    </button>
+                    <h1 id="page-title" class="text-xl font-semibold text-gray-800 ml-2">Home / Site 1 Overview</h1>
+                </div>
+                <div class="flex items-center space-x-4">
+                    <button class="p-2 rounded-full text-gray-500 hover:bg-gray-100 relative">
+                        <svg class="w-6 h-6" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" d="M14.857 17.082a23.848 23.848 0 005.454-1.31A8.967 8.967 0 0118 9.75v-.7V9A6 6 0 006 9v.75a8.967 8.967 0 01-2.312 6.022c1.733.64 3.56 1.085 5.455 1.31m5.714 0a24.255 24.255 0 01-5.714 0m5.714 0a3 3 0 11-5.714 0" /></svg>
+                        <span class="absolute top-1 right-1 block h-2 w-2 rounded-full bg-red-500 ring-2 ring-white"></span> <!-- Notification indicator -->
+                    </button>
+                    <img class="w-10 h-10 rounded-full" src="https://placehold.co/100x100/E0F2FE/0C4A6E?text=SM" alt="Site Manager Avatar"> <!-- Avatar changed -->
+                </div>
+            </header>
+
+            <!-- Main Scrollable Content -->
+            <main class="flex-1 overflow-y-auto p-6">
+
+                <!-- ============================================= -->
+                <!-- == HOME DASHBOARD VIEW (Site Manager)     == -->
+                <!-- ============================================= -->
+                <section id="view-home">
+                    <!-- KPI Cards -->
+                    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 mb-6">
+                        <div class="bg-white p-6 rounded-lg shadow-sm">
+                            <div class="flex items-center space-x-4">
+                                <div class="p-3 rounded-full bg-blue-100 text-blue-600">
+                                    <svg class="w-6 h-6" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" d="M3.75 3v11.25A2.25 2.25 0 006 16.5h2.25M3.75 3h-1.5m1.5 0h16.5m0 0h1.5m-1.5 0v11.25A2.25 2.25 0 0118 16.5h-2.25m-7.5 0h7.5m-7.5 0l-1.125-1.5M12 16.5l1.125-1.5m0 0l1.125 1.5m-1.125-1.5l-1.125 1.5m-3 0l3-3m0 0l3 3m-3-3v-6m0 6h.008v.008H12v-.008z" /></svg>
+                                </div>
+                                <div>
+                                    <p class="text-sm font-medium text-gray-500">Active Work Orders</p>
+                                    <p class="text-3xl font-bold text-gray-900">8</p>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="bg-white p-6 rounded-lg shadow-sm">
+                            <div class="flex items-center space-x-4">
+                                <div class="p-3 rounded-full bg-red-100 text-red-600">
+                                     <svg class="w-6 h-6" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" d="M12 9v3.75m9-.75a9 9 0 11-18 0 9 9 0 0118 0zm-9 3.75h.008v.008H12v-.008z" /></svg>
+                                </div>
+                                <div>
+                                    <p class="text-sm font-medium text-gray-500">Material Shortages</p>
+                                    <p class="text-3xl font-bold text-red-600">2</p>
+                                </div>
+                            </div>
+                        </div>
+                         <div class="bg-white p-6 rounded-lg shadow-sm">
+                            <div class="flex items-center space-x-4">
+                                <div class="p-3 rounded-full bg-green-100 text-green-600">
+                                    <svg class="w-6 h-6" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" d="M8.25 18.75a1.5 1.5 0 01-3 0m3 0a1.5 1.5 0 00-3 0m3 0h6m-9 0H3.375a1.125 1.125 0 01-1.125-1.125V14.25m17.25 4.5a1.5 1.5 0 01-3 0m3 0a1.5 1.5 0 00-3 0m3 0h1.125c.621 0 1.125-.504 1.125-1.125V14.25m-17.25 4.5h16.5M3.375 14.25l1.006-6.007c.108-.64.664-1.12 1.306-1.12h11.416c.642 0 1.198.48 1.306 1.12l1.006 6.007M6.75 7.5l.75 3M17.25 7.5l-.75 3" /></svg>
+                                </div>
+                                <div>
+                                    <p class="text-sm font-medium text-gray-500">Deliveries Today</p>
+                                    <p class="text-3xl font-bold text-gray-900">12</p>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="bg-white p-6 rounded-lg shadow-sm">
+                            <div class="flex items-center space-x-4">
+                                <div class="p-3 rounded-full bg-yellow-100 text-yellow-600">
+                                    <svg class="w-6 h-6" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" d="M3 4.5h14.25M3 9h14.25m-14.25 4.5h14.25M3 13.5h14.25m-14.25 4.5h14.25M3 18h14.25M3 22.5h14.25M16.5 4.5l4.5 4.5m0 0l-4.5 4.5m4.5-4.5h-15" /></svg>
+                                </div>
+                                <div>
+                                    <p class="text-sm font-medium text-gray-500">Pending Picks</p>
+                                    <p class="text-3xl font-bold text-gray-900">42</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- Critical Alerts -->
+                    <div class="bg-red-50 border border-red-200 rounded-lg p-4 mb-6 flex items-start space-x-3">
+                        <div class="flex-shrink-0 p-2 bg-white rounded-full text-red-600">
+                            <svg class="w-6 h-6" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" d="M12 9v3.75m-9.303 3.376c-.866 1.5.217 3.374 1.948 3.374h14.71c1.73 0 2.813-1.874 1.948-3.374L13.949 3.378c-.866-1.5-3.032-1.5-3.898 0L2.697 16.126zM12 15.75h.007v.008H12v-.008z" /></svg>
+                        </div>
+                        <div>
+                            <h3 class="text-sm font-semibold text-red-800">Critical Alert</h3>
+                            <p class="text-sm text-red-700">Work Order WO-5001 (Line 2) is blocked due to shortage of Material M-STE-102. Estimated delay: 4 hours. PO-9005 arrival expected at 14:00.</p>
+                        </div>
+                    </div>
+
+                    <!-- Main Grid Area -->
+                    <div class="flex flex-col lg:flex-row gap-6">
+                        <!-- Left Column: Production Status -->
+                        <div class="flex-1 bg-white rounded-lg shadow-sm border border-gray-200">
+                             <div class="p-4 border-b border-gray-200">
+                                <h2 class="text-lg font-semibold text-gray-900">Current Production Status</h2>
+                            </div>
+                            <div class="overflow-x-auto">
+                                <table class="min-w-full divide-y divide-gray-200">
+                                    <thead class="bg-gray-50">
+                                        <tr>
+                                            <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Work Order</th>
+                                            <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Product</th>
+                                            <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Line</th>
+                                            <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Status</th>
+                                            <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Est. Completion</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody id="home-prod-table-body" class="bg-white divide-y divide-gray-200">
+                                        <!-- JS will populate this -->
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+
+                        <!-- Right Column: Site Alerts/Tasks -->
+                        <div class="w-full lg:w-1/3 bg-white rounded-lg shadow-sm border border-gray-200">
+                             <div class="p-4 border-b border-gray-200">
+                                <h2 class="text-lg font-semibold text-gray-900">Site Manager Inbox</h2>
+                            </div>
+                            <div id="home-alerts-list" class="divide-y divide-gray-200 p-4">
+                                <!-- JS will populate this -->
+                            </div>
+                        </div>
+                    </div>
+                </section>
+                
+                <!-- ============================================= -->
+                <!-- == SUPPLIER LIFECYCLE PLACEHOLDER         == -->
+                <!-- ============================================= -->
+                <section id="view-supplier-lifecycle" class="hidden">
+                     <h1 class="text-2xl text-gray-900">Supplier Lifecycle Dashboard (Placeholder)</h1>
+                     <p class="mt-4 text-gray-600">This section will contain KPIs, charts, and tables related to supplier onboarding status, document compliance, performance scores (QA, Delivery, Cost), and risk assessment.</p>
+                </section>
+                
+                 <!-- ============================================= -->
+                <!-- == ENGINEERING DASHBOARD VIEW             == -->
+                <!-- ============================================= -->
+                <section id="view-dashboard" class="hidden">
+                    <!-- KPI Cards -->
+                    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 mb-6">
+                        <div class="bg-white p-6 rounded-lg shadow-sm">
+                            <div class="flex items-center space-x-4">
+                                <div class="p-3 rounded-full bg-blue-100 text-blue-600">
+                                    <svg class="w-6 h-6" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" d="M9 12h3.75M9 15h3.75M9 18h3.75m3 .75H18a2.25 2.25 0 002.25-2.25V6.108c0-1.135-.845-2.098-1.976-2.192a48.424 48.424 0 00-1.123-.08H4.125a2.25 2.25 0 00-2.25 2.25v14.083c0 1.135.845 2.098 1.976 2.192a48.424 48.424 0 001.123.08h10.378M18 18.75v-1.875a1.875 1.875 0 00-1.875-1.875H13.5A1.875 1.875 0 0011.625 17v1.875m-3.75 0h3.75" /></svg>
+                                </div>
+                                <div>
+                                    <p class="text-sm font-medium text-gray-500">Open ECRs</p>
+                                    <p class="text-3xl font-bold text-gray-900">14</p>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="bg-white p-6 rounded-lg shadow-sm">
+                            <div class="flex items-center space-x-4">
+                                <div class="p-3 rounded-full bg-green-100 text-green-600">
+                                    <svg class="w-6 h-6" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" d="M12 6v6h4.5m4.5 0a9 9 0 11-18 0 9 9 0 0118 0z" /></svg>
+                                </div>
+                                <div>
+                                    <p class="text-sm font-medium text-gray-500">Avg. Cycle Time</p>
+                                    <p class="text-3xl font-bold text-gray-900">22.5 <span class="text-xl">Days</span></p>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="bg-white p-6 rounded-lg shadow-sm">
+                            <div class="flex items-center space-x-4">
+                                <div class="p-3 rounded-full bg-blue-100 text-blue-600">
+                                    <svg class="w-6 h-6" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" d="M9 12.75L11.25 15 15 9.75M21 12a9 9 0 11-18 0 9 9 0 0118 0z" /></svg>
+                                </div>
+                                <div>
+                                    <p class="text-sm font-medium text-gray-500">On-Time Implementation</p>
+                                    <div class="flex items-baseline space-x-1">
+                                        <p class="text-3xl font-bold text-gray-900">89.1%</p>
+                                        <span class="text-sm font-medium text-red-500 flex items-center">
+                                            <svg class="w-3 h-3 mr-0.5" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2.5" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" d="M19.5 13.5L12 21m0 0l-7.5-7.5M12 21V3" /></svg>
+                                            2.5%
+                                        </span>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="bg-white p-6 rounded-lg shadow-sm">
+                            <div class="flex items-center space-x-4">
+                                <div class="p-3 rounded-full bg-red-100 text-red-600">
+                                    <svg class="w-6 h-6" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" d="M12 9v3.75m9-.75a9 9 0 11-18 0 9 9 0 0118 0zm-9 3.75h.008v.008H12v-.008z" /></svg>
+                                </div>
+                                <div>
+                                    <p class="text-sm font-medium text-gray-500">ECRs Past Due</p>
+                                    <p class="text-3xl font-bold text-gray-900">3</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Main Grid Area -->
+                    <div class="flex flex-col lg:flex-row gap-6">
+                        <!-- Left Column: ECR List -->
+                        <div class="flex-1 bg-white rounded-lg shadow-sm border border-gray-200">
+                            <!-- Card Header -->
+                            <div class="flex flex-wrap items-center justify-between p-4 border-b border-gray-200">
+                                <h2 class="text-lg font-semibold text-gray-900">My Open ECRs</h2>
+                                <button class="bg-blue-600 hover:bg-blue-700 text-white font-medium py-2 px-4 rounded-lg flex items-center space-x-2" onclick="navigateTo('view-new-ecr')">
+                                    <svg class="w-5 h-5" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" d="M12 4.5v15m7.5-7.5h-15" /></svg>
+                                    <span>New ECR</span>
+                                </button>
+                            </div>
+                            
+                            <!-- Filters -->
+                            <div class="p-4 flex flex-col md:flex-row gap-4">
+                                <div class="relative flex-1">
+                                    <input type="text" class="w-full pl-10 pr-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500" placeholder="Search ECRs...">
+                                    <div class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
+                                        <svg class="w-5 h-5 text-gray-400" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-5.197-5.197m0 0A7.5 7.5 0 105.196 5.196a7.5 7.5 0 0010.607 10.607z" /></svg>
+                                    </div>
+                                </div>
+                                <select class="border border-gray-300 rounded-lg py-2 px-4 focus:outline-none focus:ring-2 focus:ring-blue-500">
+                                    <option>Status: All</option>
+                                    <option>Status: Draft</option>
+                                    <option>Status: Pending Review</option>
+                                    <option>Status: Pending Implementation</option>
+                                </select>
+                            </div>
+
+                            <!-- ECR Table -->
+                            <div class="overflow-x-auto">
+                                <table class="min-w-full divide-y divide-gray-200">
+                                    <thead class="bg-gray-50">
+                                        <tr>
+                                            <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">ECR ID</th>
+                                            <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Title</th>
+                                            <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Product</th>
+                                            <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Status</th>
+                                            <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Date</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody id="ecr-table-body" class="bg-white divide-y divide-gray-200">
+                                        <!-- JS will populate this -->
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+
+                        <!-- Right Column: Approvals Inbox -->
+                        <div class="w-full lg:w-1/3 bg-white rounded-lg shadow-sm border border-gray-200">
+                            <div class="p-4 border-b border-gray-200">
+                                <h2 class="text-lg font-semibold text-gray-900">Pending My Approval</h2>
+                            </div>
+                            <div id="approvals-list" class="divide-y divide-gray-200 p-4">
+                                <!-- JS will populate this -->
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- ============================================= -->
+                <!-- == ENGINEERING DETAILS VIEW               == -->
+                <!-- ============================================= -->
+                <section id="view-ecr-details" class="hidden">
+                    <div class="bg-white rounded-lg shadow-sm border border-gray-200">
+                        <!-- Details Header -->
+                        <div class="p-4 border-b border-gray-200 flex justify-between items-center">
+                            <div>
+                                <button class="text-blue-600 hover:text-blue-800 flex items-center space-x-1 text-sm" onclick="navigateTo('view-dashboard', document.querySelector('.nav-item[onclick*=\'view-dashboard\']'))">
+                                    <svg class="w-4 h-4" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7" /></svg>
+                                    <span>Back to Dashboard</span>
+                                </button>
+                                <h2 id="details-title" class="text-xl font-semibold text-gray-900 mt-2"></h2>
+                            </div>
+                            <div class="flex space-x-2">
+                                <button class="border border-gray-300 hover:bg-gray-100 text-gray-700 font-medium py-2 px-4 rounded-lg">Withdraw</button>
+                                <button class="bg-blue-600 hover:bg-blue-700 text-white font-medium py-2 px-4 rounded-lg">Submit</button>
+                            </div>
+                        </div>
+
+                        <!-- Details Tabs -->
+                        <div class="border-b border-gray-200">
+                            <nav class="flex space-x-6 px-4" aria-label="Tabs">
+                                <button class="tab-button active" data-tab="summary">Summary</button>
+                                <button class="tab-button" data-tab="bom">BOM Changes</button>
+                                <button class="tab-button" data-tab="approvals">Approvals</button>
+                                <button class="tab-button" data-tab="history">History</button>
+                            </nav>
+                        </div>
+
+                        <!-- Tab Content -->
+                        <div class="p-6">
+                            <!-- Summary Tab -->
+                            <div class="tab-content" id="tab-summary">
+                                <h3 class="text-lg font-semibold text-gray-900 mb-4">ECR Summary</h3>
+                                <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+                                    <div>
+                                        <label class="text-sm font-medium text-gray-500">Product</label>
+                                        <p id="details-product" class="text-base text-gray-900"></p>
+                                    </div>
+                                    <div>
+                                        <label class="text-sm font-medium text-gray-500">Requestor</label>
+                                        <p id="details-requestor" class="text-base text-gray-900"></p>
+                                    </div>
+                                    <div>
+                                        <label class="text-sm font-medium text-gray-500">Status</label>
+                                        <p id="details-status" class="text-base text-gray-900"></p>
+                                    </div>
+                                </div>
+                                <div class="mt-4">
+                                    <label class="text-sm font-medium text-gray-500">Reason for Change</label>
+                                    <p id="details-reason" class="text-base text-gray-900 bg-gray-50 p-4 rounded-lg"></p>
+                                </div>
+                            </div>
+                            <!-- BOM Tab -->
+                            <div class="tab-content hidden" id="tab-bom">
+                                <h3 class="text-lg font-semibold text-gray-900 mb-4">Proposed BOM Changes</h3>
+                                <table class="min-w-full divide-y divide-gray-200 border">
+                                    <thead class="bg-gray-50">
+                                        <tr>
+                                            <th class="px-4 py-2 text-left text-xs font-medium text-gray-500 uppercase">Action</th>
+                                            <th class="px-4 py-2 text-left text-xs font-medium text-gray-500 uppercase">Material ID</th>
+                                            <th class="px-4 py-2 text-left text-xs font-medium text-gray-500 uppercase">Description</th>
+                                            <th class="px-4 py-2 text-left text-xs font-medium text-gray-500 uppercase">Old Qty</th>
+                                            <th class="px-4 py-2 text-left text-xs font-medium text-gray-500 uppercase">New Qty</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody id="details-bom-table" class="bg-white divide-y divide-gray-200">
+                                        <!-- JS will populate -->
+                                    </tbody>
+                                </table>
+                            </div>
+                            <!-- Approvals Tab -->
+                            <div class="tab-content hidden" id="tab-approvals">
+                                <h3 class="text-lg font-semibold text-gray-900 mb-4">Approval Status</h3>
+                                <div id="details-approvals-list" class="space-y-4">
+                                    <!-- JS will populate -->
+                                </div>
+                            </div>
+                            <!-- History Tab -->
+                            <div class="tab-content hidden" id="tab-history">
+                                <h3 class="text-lg font-semibold text-gray-900 mb-4">ECR History</h3>
+                                <div id="details-history-list" class="space-y-4">
+                                    <!-- JS will populate -->
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- ============================================= -->
+                <!-- == ENGINEERING NEW VIEW                   == -->
+                <!-- ============================================= -->
+                <section id="view-new-ecr" class="hidden">
+                    <div class="bg-white rounded-lg shadow-sm border border-gray-200">
+                        <!-- New ECR Header -->
+                        <div class="p-4 border-b border-gray-200 flex justify-between items-center">
+                            <div>
+                                <button class="text-blue-600 hover:text-blue-800 flex items-center space-x-1 text-sm" onclick="navigateTo('view-dashboard', document.querySelector('.nav-item[onclick*=\'view-dashboard\']'))">
+                                    <svg class="w-4 h-4" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7" /></svg>
+                                    <span>Back to Dashboard</span>
+                                </button>
+                                <h2 class="text-xl font-semibold text-gray-900 mt-2">Create New ECR</h2>
+                            </div>
+                            <div class="flex space-x-2">
+                                <button class="border border-gray-300 hover:bg-gray-100 text-gray-700 font-medium py-2 px-4 rounded-lg">Save Draft</button>
+                                <button class="bg-blue-600 hover:bg-blue-700 text-white font-medium py-2 px-4 rounded-lg">Submit for Review</button>
+                            </div>
+                        </div>
+
+                        <!-- New ECR Form -->
+                        <div class="p-6 space-y-6">
+                            <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                                <div>
+                                    <label for="new-ecr-title" class="block text-sm font-medium text-gray-700">ECR Title</label>
+                                    <input type="text" id="new-ecr-title" class="mt-1 block w-full border border-gray-300 rounded-lg shadow-sm py-2 px-3 focus:outline-none focus:ring-blue-500 focus:border-blue-500" placeholder="e.g., Replace chassis mount P-102">
+                                </div>
+                                <div>
+                                    <label for="new-ecr-product" class="block text-sm font-medium text-gray-700">Product</label>
+                                    <select id="new-ecr-product" class="mt-1 block w-full border border-gray-300 rounded-lg shadow-sm py-2 px-3 focus:outline-none focus:ring-blue-500 focus:border-blue-500">
+                                        <option>Select a product...</option>
+                                        <option>Alpha-Series Engine (A-1000)</option>
+                                        <option>Beta-Series Gearbox (B-2000)</option>
+                                        <option>Gamma-Series Turbo (G-3000)</option>
+                                    </select>
+                                </div>
+                            </div>
+                            <div>
+                                <label for="new-ecr-reason" class="block text-sm font-medium text-gray-700">Reason for Change</label>
+                                <textarea id="new-ecr-reason" rows="4" class="mt-1 block w-full border border-gray-300 rounded-lg shadow-sm py-2 px-3 focus:outline-none focus:ring-blue-500 focus:border-blue-500" placeholder="Describe the problem, cost saving, or performance improvement..."></textarea>
+                            </div>
+
+                            <!-- Dynamic BOM Changes -->
+                            <div>
+                                <h3 class="text-lg font-semibold text-gray-900 mb-2">Proposed BOM Changes</h3>
+                                <div id="new-bom-lines-container" class="space-y-4">
+                                    <!-- JS will add lines here -->
+                                </div>
+                                <button class="mt-4 text-sm text-blue-600 hover:text-blue-800 font-medium flex items-center space-x-1" onclick="addBomLine()">
+                                    <svg class="w-5 h-5" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" d="M12 9v6m3-3H9m12 0a9 9 0 11-18 0 9 9 0 0118 0z" /></svg>
+                                    <span>Add BOM Line Change</span>
+                                </button>
+                            </div>
+
+                            <!-- Approvers -->
+                            <div>
+                                <h3 class="text-lg font-semibold text-gray-900 mb-2">Required Approvers</h3>
+                                <div class="space-y-2">
+                                    <label class="flex items-center">
+                                        <input type="checkbox" class="h-4 w-4 text-blue-600 border-gray-300 rounded focus:ring-blue-500">
+                                        <span class="ml-2 text-sm text-gray-700">Procurement</span>
+                                    </label>
+                                    <label class="flex items-center">
+                                        <input type="checkbox" class="h-4 w-4 text-blue-600 border-gray-300 rounded focus:ring-blue-500">
+                                        <span class="ml-2 text-sm text-gray-700">Manufacturing</span>
+                                    </label>
+                                    <label class="flex items-center">
+                                        <input type="checkbox" class="h-4 w-4 text-blue-600 border-gray-300 rounded focus:ring-blue-500">
+                                        <span class="ml-2 text-sm text-gray-700">Finance (Cost impact > $1000)</span>
+                                    </label>
+                                    <label class="flex items-center">
+                                        <input type="checkbox" class="h-4 w-4 text-blue-600 border-gray-300 rounded focus:ring-blue-500">
+                                        <span class="ml-2 text-sm text-gray-700">Quality Assurance</span>
+                                    </label>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- ============================================= -->
+                <!-- == QUALITY DASHBOARD VIEW                 == -->
+                <!-- ============================================= -->
+                <section id="view-qa-dashboard" class="hidden">
+                    <!-- KPI Cards -->
+                    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 mb-6">
+                        <!-- Open NCRs -->
+                        <div class="bg-white p-6 rounded-lg shadow-sm">
+                            <div class="flex items-center space-x-4">
+                                <div class="p-3 rounded-full bg-yellow-100 text-yellow-600">
+                                    <svg class="w-6 h-6" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" d="M10.125 2.25h-4.5c-.621 0-1.125.504-1.125 1.125v17.25c0 .621.504 1.125 1.125 1.125h12.75c.621 0 1.125-.504 1.125-1.125v-9M10.125 2.25h.375a9 9 0 019 9v.375M10.125 2.25A3.375 3.375 0 006.75 5.625v1.5c0 .621.504 1.125 1.125 1.125h.375m0-3.75h.375a2.25 2.25 0 012.25 2.25v1.5c0 .621.504 1.125 1.125 1.125h.375m-3.75 0h.375a2.25 2.25 0 012.25 2.25v1.5c0 .621.504 1.125 1.125 1.125h.375M6.75 12h.375a2.25 2.25 0 012.25 2.25v1.5c0 .621.504 1.125 1.125 1.125h.375m-3.75 0h.375a2.25 2.25 0 012.25 2.25v1.5c0 .621.504 1.125 1.125 1.125h.375M6.75 12v1.5c0 .621.504 1.125 1.125 1.125h.375m0-3.75v.375c0 .621.504 1.125 1.125 1.125h.375m0-3.75h.375a2.25 2.25 0 012.25 2.25v1.5c0 .621.504 1.125 1.125 1.125h.375M6.75 12v.375c0 .621.504 1.125 1.125 1.125h.375" /></svg>
+                                </div>
+                                <div>
+                                    <p class="text-sm font-medium text-gray-500">Open NCRs</p>
+                                    <p class="text-3xl font-bold text-gray-900">28</p>
+                                </div>
+                            </div>
+                        </div>
+                        <!-- Avg. NCR Closure Time -->
+                        <div class="bg-white p-6 rounded-lg shadow-sm">
+                            <div class="flex items-center space-x-4">
+                                <div class="p-3 rounded-full bg-green-100 text-green-600">
+                                    <svg class="w-6 h-6" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" d="M12 6v6h4.5m4.5 0a9 9 0 11-18 0 9 9 0 0118 0z" /></svg>
+                                </div>
+                                <div>
+                                    <p class="text-sm font-medium text-gray-500">Avg. Closure Time</p>
+                                    <p class="text-3xl font-bold text-gray-900">4.1 <span class="text-xl">Days</span></p>
+                                </div>
+                            </div>
+                        </div>
+                        <!-- Supplier Defect Rate -->
+                        <div class="bg-white p-6 rounded-lg shadow-sm">
+                            <div class="flex items-center space-x-4">
+                                <div class="p-3 rounded-full bg-red-100 text-red-600">
+                                    <svg class="w-6 h-6" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" d="M11.412 15.655L9.75 21.75l3.746-4.012M9.75 21.75H5.625c-.621 0-1.125-.504-1.125-1.125v-1.5c0-.621.504-1.125 1.125-1.125H9.75m0 3.75V15m0 6.75v-1.5c0-.621.504-1.125 1.125-1.125h1.5c.621 0 1.125.504 1.125 1.125v1.5m0 0V15m0 6.75H18.375c.621 0 1.125-.504 1.125-1.125v-1.5c0-.621-.504-1.125-1.125-1.125H14.25m-4.5 3.75h4.5m-4.5 0l-3.746-4.012M14.25 15l3.746 4.012m0 0L21.75 15m-3.746 4.012L14.25 15M4.5 8.25l7.5-7.5 7.5 7.5M4.5 8.25v3.75m15-3.75v3.75m-15 0a3 3 0 013-3h9a3 3 0 013 3m-3-3v-3.75" /></svg>
+                                </div>
+                                <div>
+                                    <p class="text-sm font-medium text-gray-500">Supplier Defect Rate</p>
+                                    <div class="flex items-baseline space-x-1">
+                                        <p class="text-3xl font-bold text-gray-900">3.8%</p>
+                                        <span class="text-sm font-medium text-red-500 flex items-center">
+                                            <svg class="w-3 h-3 mr-0.5" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2.5" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" d="M4.5 12.75l7.5 7.5 7.5-7.5" /></svg>
+                                            0.5%
+                                        </span>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        <!-- Units in Quarantine -->
+                        <div class="bg-white p-6 rounded-lg shadow-sm">
+                            <div class="flex items-center space-x-4">
+                                <div class="p-3 rounded-full bg-gray-100 text-gray-600">
+                                    <svg class="w-6 h-6" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" d="M9.75 9.75l4.5 4.5m0-4.5l-4.5 4.5M21 12a9 9 0 11-18 0 9 9 0 0118 0z" /></svg>
+                                </div>
+                                <div>
+                                    <p class="text-sm font-medium text-gray-500">Units in Quarantine</p>
+                                    <p class="text-3xl font-bold text-gray-900">1,204</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- AI Alert -->
+                    <div class="bg-blue-50 border border-blue-200 rounded-lg p-4 mb-6 flex items-start space-x-3">
+                        <div class="flex-shrink-0 p-2 bg-white rounded-full text-blue-600">
+                            <svg class="w-6 h-6" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" d="M9.813 15.904L9 18.75l-.813-2.846a4.5 4.5 0 00-3.09-3.09L2.25 12l2.846-.813a4.5 4.5 0 003.09-3.09L9 5.25l.813 2.846a4.5 4.5 0 003.09 3.09L15.75 12l-2.846.813a4.5 4.5 0 00-3.09 3.09zM18.259 8.715L18 9.75l-.259-1.035a3.375 3.375 0 00-2.455-2.456L14.25 6l1.036-.259a3.375 3.375 0 002.455-2.456L18 2.25l.259 1.035a3.375 3.375 0 002.456 2.456L21.75 6l-1.035.259a3.375 3.375 0 00-2.456 2.456zM18 18.75l.259 1.035a3.375 3.375 0 002.456 2.456L21.75 24l-1.035.259a3.375 3.375 0 00-2.456 2.456L18 27.75l-.259-1.035a3.375 3.375 0 00-2.456-2.456L14.25 24l1.035-.259a3.375 3.375 0 002.456-2.456L18 18.75z" /></svg>
+                        </div>
+                        <div>
+                            <h3 class="text-sm font-semibold text-blue-800">AI Smart Alert</h3>
+                            <p class="text-sm text-blue-700">40% spike in 'Cracked Casing' defects detected for 'Apex Components' in the last 7 days. This correlates with their recent change in sub-supplier.</p>
+                        </div>
+                    </div>
+
+                    <!-- Main Grid Area -->
+                    <div class="flex flex-col lg:flex-row gap-6">
+                        <!-- Left Column: My Pending Inspections -->
+                        <div class="flex-1 bg-white rounded-lg shadow-sm border border-gray-200">
+                            <div class="p-4 border-b border-gray-200">
+                                <h2 class="text-lg font-semibold text-gray-900">My Pending Inspections</h2>
+                            </div>
+                            <div class="overflow-x-auto">
+                                <table class="min-w-full divide-y divide-gray-200">
+                                    <thead class="bg-gray-50">
+                                        <tr>
+                                            <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">NCR ID</th>
+                                            <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Problem</th>
+                                            <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Supplier</th>
+                                            <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Date Raised</th>
+                                            <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Age</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody id="qa-table-body" class="bg-white divide-y divide-gray-200">
+                                        <!-- JS will populate this -->
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+
+                        <!-- Right Column: Open QA Alerts -->
+                        <div class="w-full lg:w-1/3 bg-white rounded-lg shadow-sm border border-gray-200">
+                            <div class="p-4 border-b border-gray-200">
+                                <h2 class="text-lg font-semibold text-gray-900">Open QA Alerts</h2>
+                            </div>
+                            <div id="qa-alerts-list" class="divide-y divide-gray-200 p-4">
+                                <!-- JS will populate this -->
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- ============================================= -->
+                <!-- == QUALITY DETAILS VIEW                   == -->
+                <!-- ============================================= -->
+                <section id="view-qa-details" class="hidden">
+                    <div class="bg-white rounded-lg shadow-sm border border-gray-200">
+                        <!-- Details Header -->
+                        <div class="p-4 border-b border-gray-200 flex justify-between items-center">
+                            <div>
+                                <button class="text-blue-600 hover:text-blue-800 flex items-center space-x-1 text-sm" onclick="navigateTo('view-qa-dashboard', document.querySelector('.nav-item[onclick*=\'view-qa-dashboard\']'))">
+                                    <svg class="w-4 h-4" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7" /></svg>
+                                    <span>Back to Dashboard</span>
+                                </button>
+                                <h2 id="qa-details-title" class="text-xl font-semibold text-gray-900 mt-2"></h2>
+                            </div>
+                            <div class="flex space-x-2">
+                                <button class="bg-blue-600 hover:bg-blue-700 text-white font-medium py-2 px-4 rounded-lg">Submit Disposition</button>
+                            </div>
+                        </div>
+
+                        <!-- Details Tabs -->
+                        <div class="border-b border-gray-200">
+                            <nav class="flex space-x-6 px-4" aria-label="Tabs">
+                                <button class="qa-tab-button active" data-tab="qa-summary">Summary</button>
+                                <button class="qa-tab-button" data-tab="qa-investigation">Investigation</button>
+                                <button class="qa-tab-button" data-tab="qa-disposition">Disposition</button>
+                                <button class="qa-tab-button" data-tab="qa-history">History</button>
+                            </nav>
+                        </div>
+
+                        <!-- Tab Content -->
+                        <div class="p-6">
+                            <!-- QA Summary -->
+                            <div class="qa-tab-content" id="tab-qa-summary">
+                                <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+                                    <div><label class="text-sm font-medium text-gray-500">Supplier</label><p id="qa-details-supplier" class="text-base text-gray-900"></p></div>
+                                    <div><label class="text-sm font-medium text-gray-500">Material</label><p id="qa-details-material" class="text-base text-gray-900"></p></div>
+                                    <div><label class="text-sm font-medium text-gray-500">Status</label><p id="qa-details-status" class="text-base text-gray-900"></p></div>
+                                    <div><label class="text-sm font-medium text-gray-500">PO Number</label><p id="qa-details-po" class="text-base text-gray-900"></p></div>
+                                    <div><label class="text-sm font-medium text-gray-500">Delivery ID</label><p id="qa-details-delivery" class="text-base text-gray-900"></p></div>
+                                    <div><label class="text-sm font-medium text-gray-500">Quantity Affected</label><p id="qa-details-qty" class="text-base text-gray-900"></p></div>
+                                </div>
+                                <div class="mt-4">
+                                    <label class="text-sm font-medium text-gray-500">Problem Description</label>
+                                    <p id="qa-details-problem" class="text-base text-gray-900 bg-gray-50 p-4 rounded-lg"></p>
+                                </div>
+                            </div>
+                            <!-- QA Investigation -->
+                            <div class="qa-tab-content hidden" id="tab-qa-investigation">
+                                <h3 class="text-lg font-semibold text-gray-900 mb-4">Investigation & Evidence</h3>
+                                <div>
+                                    <label for="qa-notes" class="block text-sm font-medium text-gray-700">Inspection Notes</label>
+                                    <textarea id="qa-notes" rows="4" class="mt-1 block w-full border border-gray-300 rounded-lg shadow-sm py-2 px-3 focus:outline-none focus:ring-blue-500 focus:border-blue-500" placeholder="Add inspection details..."></textarea>
+                                </div>
+                                <div class="mt-4">
+                                    <label class="block text-sm font-medium text-gray-700">Attached Evidence</label>
+                                    <div class="mt-2 flex items-center justify-center w-full">
+                                        <label class="flex flex-col items-center justify-center w-full h-32 border-2 border-gray-300 border-dashed rounded-lg cursor-pointer bg-gray-50 hover:bg-gray-100">
+                                            <div class="flex flex-col items-center justify-center pt-5 pb-6">
+                                                <svg class="w-8 h-8 mb-3 text-gray-400" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" d="M3 16.5v2.25A2.25 2.25 0 005.25 21h13.5A2.25 2.25 0 0021 18.75V16.5m-13.5-9L12 3m0 0l4.5 4.5M12 3v13.5" /></svg>
+                                                <p class="mb-2 text-sm text-gray-500"><span class="font-semibold">Click to upload</span> or drag and drop</p>
+                                                <p class="text-xs text-gray-500">Photos, test results, etc.</p>
+                                            </div>
+                                            <input type="file" class="hidden" multiple />
+                                        </label>
+                                    </div> 
+                                </div>
+                            </div>
+                            <!-- QA Disposition -->
+                            <div class="qa-tab-content hidden" id="tab-qa-disposition">
+                                <h3 class="text-lg font-semibold text-gray-900 mb-4">Final Disposition</h3>
+                                <div class="space-y-4">
+                                    <div>
+                                        <label for="qa-disposition-type" class="block text-sm font-medium text-gray-700">Disposition Type</label>
+                                        <select id="qa-disposition-type" class="mt-1 block w-full md:w-1/2 border border-gray-300 rounded-lg shadow-sm py-2 px-3 focus:outline-none focus:ring-blue-500 focus:border-blue-500">
+                                            <option>Select action...</option>
+                                            <option>Scrap</option>
+                                            <option>Return to Supplier</option>
+                                            <option>Use As-Is</option>
+                                            <option>Rework</option>
+                                        </select>
+                                    </div>
+                                    <div>
+                                        <label for="qa-disposition-notes" class="block text-sm font-medium text-gray-700">Justification / Rework Instructions</label>
+                                        <textarea id="qa-disposition-notes" rows="4" class="mt-1 block w-full border border-gray-300 rounded-lg shadow-sm py-2 px-3 focus:outline-none focus:ring-blue-500 focus:border-blue-500"></textarea>
+                                    </div>
+                                </div>
+                            </div>
+                            <!-- QA History -->
+                            <div class="qa-tab-content hidden" id="tab-qa-history">
+                                <h3 class="text-lg font-semibold text-gray-900 mb-4">NCR History</h3>
+                                <div id="qa-details-history-list" class="space-y-4">
+                                    <!-- JS will populate -->
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- ============================================= -->
+                <!-- == WAREHOUSE DASHBOARD VIEW               == -->
+                <!-- ============================================= -->
+                <section id="view-whs-dashboard" class="hidden">
+                    <!-- KPI Cards -->
+                    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 mb-6">
+                        <div class="bg-white p-6 rounded-lg shadow-sm">
+                            <div class="flex items-center space-x-4">
+                                <div class="p-3 rounded-full bg-yellow-100 text-yellow-600">
+                                    <svg class="w-6 h-6" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" d="M3 4.5h14.25M3 9h14.25m-14.25 4.5h14.25M3 13.5h14.25m-14.25 4.5h14.25M3 18h14.25M3 22.5h14.25M16.5 4.5l4.5 4.5m0 0l-4.5 4.5m4.5-4.5h-15" /></svg>
+                                </div>
+                                <div>
+                                    <p class="text-sm font-medium text-gray-500">Pending Picks</p>
+                                    <p class="text-3xl font-bold text-gray-900">42</p>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="bg-white p-6 rounded-lg shadow-sm">
+                            <div class="flex items-center space-x-4">
+                                <div class="p-3 rounded-full bg-green-100 text-green-600">
+                                    <svg class="w-6 h-6" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" d="M12 6v6h4.5m4.5 0a9 9 0 11-18 0 9 9 0 0118 0z" /></svg>
+                                </div>
+                                <div>
+                                    <p class="text-sm font-medium text-gray-500">Avg. Pick Time</p>
+                                    <p class="text-3xl font-bold text-gray-900">12 <span class="text-xl">min</span></p>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="bg-white p-6 rounded-lg shadow-sm">
+                            <div class="flex items-center space-x-4">
+                                <div class="p-3 rounded-full bg-blue-100 text-blue-600">
+                                    <svg class="w-6 h-6" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" d="M9 12.75L11.25 15 15 9.75M21 12a9 9 0 11-18 0 9 9 0 0118 0z" /></svg>
+                                </div>
+                                <div>
+                                    <p class="text-sm font-medium text-gray-500">Pick Accuracy</p>
+                                    <p class="text-3xl font-bold text-gray-900">99.2%</p>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="bg-white p-6 rounded-lg shadow-sm">
+                            <div class="flex items-center space-x-4">
+                                <div class="p-3 rounded-full bg-blue-100 text-blue-600">
+                                    <svg class="w-6 h-6" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" d="M20.25 7.5l-.625 10.632a2.25 2.25 0 01-2.247 2.118H6.622a2.25 2.25 0 01-2.247-2.118L3.75 7.5M10 11.25h4M3.375 7.5h17.25c.621 0 1.125-.504 1.125-1.125V6.375c0-.621-.504-1.125-1.125-1.125H3.375c-.621 0-1.125.504-1.125 1.125v.001c0 .621.504 1.125 1.125 1.125z" /></svg>
+                                </div>
+                                <div>
+                                    <p class="text-sm font-medium text-gray-500">Picks Completed (Today)</p>
+                                    <p class="text-3xl font-bold text-gray-900">312</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Main Grid Area -->
+                    <div class="flex flex-col lg:flex-row gap-6">
+                        <!-- Left Column: Active Pick Lists -->
+                        <div class="flex-1 bg-white rounded-lg shadow-sm border border-gray-200">
+                            <div class="flex flex-wrap items-center justify-between p-4 border-b border-gray-200">
+                                <h2 class="text-lg font-semibold text-gray-900">Active Pick Lists</h2>
+                                <button class="bg-blue-600 hover:bg-blue-700 text-white font-medium py-2 px-4 rounded-lg flex items-center space-x-2" onclick="navigateTo('view-whs-mobile')">
+                                    <svg class="w-5 h-5" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" d="M10.5 1.5H8.25A2.25 2.25 0 006 3.75v16.5a2.25 2.25 0 002.25 2.25h7.5A2.25 2.25 0 0018 20.25V3.75A2.25 2.25 0 0015.75 1.5m-7.5 0h7.5m-7.5 0l-1 1.083m7.5 0l1 1.083m-8.583 3.497l1.083-1.083m2.166 2.166L12 7.5m0 0l-1.083-1.083m1.083 1.083v3.75m-1.083-3.75l-1.083 1.083m0 0L6 7.5m6 12l-1.083-1.083m1.083 1.083L12 16.5m0 0l-1.083 1.083m1.083-1.083v-3.75m1.083 3.75l1.083-1.083m0 0L18 16.5m-6-12l1.083 1.083m-1.083-1.083L12 3.75m0 0l1.083 1.083m-1.083-1.083v3.75m1.083-3.75l1.083-1.083m0 0L18 3.75m-6 12l1.083 1.083m-1.083-1.083L12 20.25m0 0l1.083 1.083m-1.083-1.083v-3.75m1.083 3.75l1.083-1.083m0 0L18 20.25" /></svg>
+                                    <span>Switch to Worker View</span>
+                                </button>
+                            </div>
+                            <div class="overflow-x-auto">
+                                <table class="min-w-full divide-y divide-gray-200">
+                                    <thead class="bg-gray-50">
+                                        <tr>
+                                            <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Pick List ID</th>
+                                            <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Type</th>
+                                            <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Status</th>
+                                            <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Assigned To</th>
+                                            <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Age</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody id="whs-table-body" class="bg-white divide-y divide-gray-200">
+                                        <!-- JS will populate this -->
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+
+                        <!-- Right Column: Worker Status -->
+                        <div class="w-full lg:w-1/3 bg-white rounded-lg shadow-sm border border-gray-200">
+                            <div class="p-4 border-b border-gray-200">
+                                <h2 class="text-lg font-semibold text-gray-900">Worker Status (On Shift)</h2>
+                            </div>
+                            <div id="whs-worker-list" class="divide-y divide-gray-200 p-4">
+                                <!-- JS will populate this -->
+                            </div>
+                        </div>
+                    </div>
+                </section>
+                
+                <!-- ============================================= -->
+                <!-- == WAREHOUSE MOBILE VIEW                  == -->
+                <!-- ============================================= -->
+                <section id="view-whs-mobile" class="hidden">
+                    <div class="max-w-md mx-auto bg-white rounded-lg shadow-sm border border-gray-200">
+                        <!-- Mobile Header -->
+                        <div class="p-4 border-b border-gray-200 flex justify-between items-center">
+                            <div>
+                                <h2 class="text-xl font-semibold text-gray-900">My Pick Lists</h2>
+                                <p class="text-sm text-gray-500">3 Pending, 1 Active</p>
+                            </div>
+                            <button class="text-sm text-blue-600 hover:text-blue-800" onclick="navigateTo('view-whs-dashboard', document.querySelector('.nav-item[onclick*=\'view-whs-dashboard\']'))">Manager View</button>
+                        </div>
+                        
+                        <!-- Active Task -->
+                        <div class="p-4">
+                            <h3 class="text-xs font-semibold text-gray-500 uppercase">Active Task</h3>
+                            <div class="mt-2 p-4 border border-blue-500 bg-blue-50 rounded-lg">
+                                <div class="flex justify-between items-center">
+                                    <span class="text-lg font-bold text-blue-700">PICK-801</span>
+                                    <span class="text-sm font-medium text-blue-600">3 of 5 Lines</span>
+                                </div>
+                                <p class="text-sm text-gray-700">For: Production (WO-5002)</p>
+                                <button class="mt-3 w-full bg-blue-600 hover:bg-blue-700 text-white font-medium py-2 px-4 rounded-lg">Continue Pick</button>
+                            </div>
+                        </div>
+                        
+                        <!-- Pending Queue -->
+                        <div class="p-4 border-t border-gray-200">
+                            <h3 class="text-xs font-semibold text-gray-500 uppercase">Pending Queue</h3>
+                            <div id="whs-mobile-list" class="mt-2 space-y-3">
+                                <!-- JS will populate this -->
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- ============================================= -->
+                <!-- == FINANCE DASHBOARD VIEW                 == -->
+                <!-- ============================================= -->
+                <section id="view-fin-dashboard" class="hidden">
+                    <!-- Finance Tabs -->
+                    <div class="border-b border-gray-200 mb-6">
+                        <nav class="flex space-x-6" aria-label="Tabs">
+                            <button class="fin-tab-button active" data-tab="fin-p2p">Procure-to-Pay (AP)</button>
+                            <button class="fin-tab-button" data-tab="fin-o2c">Order-to-Cash (AR)</button>
+                        </nav>
+                    </div>
+
+                    <!-- P2P Tab Content -->
+                    <div class="fin-tab-content" id="tab-fin-p2p">
+                        <!-- KPI Cards -->
+                        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 mb-6">
+                            <div class="bg-white p-6 rounded-lg shadow-sm">
+                                <div class="flex items-center space-x-4">
+                                    <div class="p-3 rounded-full bg-yellow-100 text-yellow-600">
+                                        <svg class="w-6 h-6" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" d="M19.5 14.25v-2.625a3.375 3.375 0 00-3.375-3.375h-1.5A1.125 1.125 0 0113.5 7.125v-1.5a3.375 3.375 0 00-3.375-3.375H8.25m0 12.75h7.5m-7.5 3H12M10.5 2.25H5.625c-.621 0-1.125.504-1.125 1.125v17.25c0 .621.504 1.125 1.125 1.125h12.75c.621 0 1.125-.504 1.125-1.125V11.25a9 9 0 00-9-9z" /></svg>
+                                    </div>
+                                    <div>
+                                        <p class="text-sm font-medium text-gray-500">Invoices Pending Match</p>
+                                        <p class="text-3xl font-bold text-gray-900">57</p>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="bg-white p-6 rounded-lg shadow-sm">
+                                <div class="flex items-center space-x-4">
+                                    <div class="p-3 rounded-full bg-red-100 text-red-600">
+                                        <svg class="w-6 h-6" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" d="M12 9v3.75m9-.75a9 9 0 11-18 0 9 9 0 0118 0zm-9 3.75h.008v.008H12v-.008z" /></svg>
+                                    </div>
+                                    <div>
+                                        <p class="text-sm font-medium text-gray-500">Mismatched Invoices</p>
+                                        <p class="text-3xl font-bold text-gray-900">8</p>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="bg-white p-6 rounded-lg shadow-sm">
+                                <div class="flex items-center space-x-4">
+                                    <div class="p-3 rounded-full bg-green-100 text-green-600">
+                                        <svg class="w-6 h-6" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" d="M12 6v6h4.5m4.5 0a9 9 0 11-18 0 9 9 0 0118 0z" /></svg>
+                                    </div>
+                                    <div>
+                                        <p class="text-sm font-medium text-gray-500">Avg. Cycle Time</p>
+                                        <p class="text-3xl font-bold text-gray-900">6.8 <span class="text-xl">Days</span></p>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="bg-white p-6 rounded-lg shadow-sm">
+                                <div class="flex items-center space-x-4">
+                                    <div class="p-3 rounded-full bg-blue-100 text-blue-600">
+                                        <svg class="w-6 h-6" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" d="M12 6v12m-3-2.818l.879.659c.171.127.38.19.59.19h.001c.21 0 .419-.063.59-.19l.879-.659M12 12l-3 3m0 0l-3-3m3 3v6M12 12l3 3m0 0l3-3m-3 3v6" /></svg>
+                                    </div>
+                                    <div>
+                                        <p class="text-sm font-medium text-gray-500">On-Time Payment</p>
+                                        <p class="text-3xl font-bold text-gray-900">91.3%</p>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        <!-- Main Grid -->
+                        <div class="bg-white rounded-lg shadow-sm border border-gray-200">
+                            <div class="p-4 border-b border-gray-200">
+                                <h2 class="text-lg font-semibold text-gray-900">Invoices Awaiting Action</h2>
+                            </div>
+                            <div class="overflow-x-auto">
+                                <table class="min-w-full divide-y divide-gray-200">
+                                    <thead class="bg-gray-50">
+                                        <tr>
+                                            <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Invoice #</th>
+                                            <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Supplier</th>
+                                            <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Amount</th>
+                                            <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Due Date</th>
+                                            <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Status</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody id="fin-p2p-table-body" class="bg-white divide-y divide-gray-200">
+                                        <!-- JS will populate this -->
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- O2C Tab Content -->
+                    <div class="fin-tab-content hidden" id="tab-fin-o2c">
+                        <!-- KPI Cards -->
+                        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 mb-6">
+                            <div class="bg-white p-6 rounded-lg shadow-sm">
+                                <div class="flex items-center space-x-4">
+                                    <div class="p-3 rounded-full bg-blue-100 text-blue-600">
+                                        <svg class="w-6 h-6" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" d="M12 7.5h1.5m-1.5 3h1.5m-7.5 3h7.5m-7.5 3h7.5m3-9h3.375c.621 0 1.125.504 1.125 1.125v9.75c0 .621-.504 1.125-1.125 1.125h-9.75A1.125 1.125 0 019 20.25v-9.75c0-.621.504-1.125 1.125-1.125H12z" /></svg>
+                                    </div>
+                                    <div>
+                                        <p class="text-sm font-medium text-gray-500">Invoices Pending Send</p>
+                                        <p class="text-3xl font-bold text-gray-900">18</p>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="bg-white p-6 rounded-lg shadow-sm">
+                                <div class="flex items-center space-x-4">
+                                    <div class="p-3 rounded-full bg-green-100 text-green-600">
+                                        <svg class="w-6 h-6" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" d="M12 6v6h4.5m4.5 0a9 9 0 11-18 0 9 9 0 0118 0z" /></svg>
+                                    </div>
+                                    <div>
+                                        <p class="text-sm font-medium text-gray-500">Days Sales Outstanding</p>
+                                        <p class="text-3xl font-bold text-gray-900">42.1</p>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="bg-white p-6 rounded-lg shadow-sm">
+                                <div class="flex items-center space-x-4">
+                                    <div class="p-3 rounded-full bg-red-100 text-red-600">
+                                        <svg class="w-6 h-6" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" d="M2.25 18.75a60.07 60.07 0 0115.797 2.101c.727.198 1.453-.342 1.453-1.096V18.75M3.75 4.5v.75A.75.75 0 013 6h-.75m0 0v-.75A.75.75 0 013 4.5h.75m0 0H21m-1.5 0v.75A.75.75 0 0021 6h.75m0 0v-.75a.75.75 0 00-.75-.75h-.75m-15 15l15-15m-15 0H3m15 0h.75M3 18.75h.75m15 0h.75M3 18.75A.75.75 0 003.75 18h.75m13.5 0h.75a.75.75 0 00.75-.75v-.75M3 18.75v-.75A.75.75 0 013.75 18h.75" /></svg>
+                                    </div>
+                                    <div>
+                                        <p class="text-sm font-medium text-gray-500">AR Overdue (>30d)</p>
+                                        <p class="text-3xl font-bold text-red-600">$450K</p>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="bg-white p-6 rounded-lg shadow-sm">
+                                <div class="flex items-center space-x-4">
+                                    <div class="p-3 rounded-full bg-green-100 text-green-600">
+                                        <svg class="w-6 h-6" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" d="M12 21v-8.25M15.75 21v-8.25M8.25 21v-8.25M3 9l9-6 9 6m-1.5 12V10.332A48.36 48.36 0 0012 9.75c-2.551 0-5.056.2-7.5.582V21M3 21h18M12 6.75h.008v.008H12V6.75z" /></svg>
+                                    </div>
+                                    <div>
+                                        <p class="text-sm font-medium text-gray-500">Cash Received (MTD)</p>
+                                        <p class="text-3xl font-bold text-gray-900">$1.8M</p>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        <!-- Main Grid -->
+                        <div class="bg-white rounded-lg shadow-sm border border-gray-200">
+                            <div class="p-4 border-b border-gray-200">
+                                <h2 class="text-lg font-semibold text-gray-900">Invoices for Review & Sending</h2>
+                            </div>
+                            <div class="overflow-x-auto">
+                                <table class="min-w-full divide-y divide-gray-200">
+                                    <thead class="bg-gray-50">
+                                        <tr>
+                                            <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Invoice #</th>
+                                            <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Customer</th>
+                                            <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Amount</th>
+                                            <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Ship Date</th>
+                                            <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Status</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody id="fin-o2c-table-body" class="bg-white divide-y divide-gray-200">
+                                        <!-- JS will populate this -->
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- ============================================= -->
+                <!-- == FINANCE P2P (3-WAY MATCH) DETAILS VIEW == -->
+                <!-- ============================================= -->
+                <section id="view-fin-p2p-details" class="hidden">
+                    <div class="bg-white rounded-lg shadow-sm border border-gray-200">
+                        <!-- Details Header -->
+                        <div class="p-4 border-b border-gray-200 flex justify-between items-center">
+                            <div>
+                                <button class="text-blue-600 hover:text-blue-800 flex items-center space-x-1 text-sm" onclick="navigateTo('view-fin-dashboard', document.querySelector('.nav-item[onclick*=\'view-fin-dashboard\']'))">
+                                    <svg class="w-4 h-4" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7" /></svg>
+                                    <span>Back to Dashboard</span>
+                                </button>
+                                <h2 id="fin-p2p-details-title" class="text-xl font-semibold text-gray-900 mt-2"></h2>
+                            </div>
+                            <div class="flex space-x-2">
+                                <button class="border border-red-500 hover:bg-red-50 text-red-600 font-medium py-2 px-4 rounded-lg">Hold Payment</button>
+                                <button class="bg-green-600 hover:bg-green-700 text-white font-medium py-2 px-4 rounded-lg">Approve for Payment</button>
+                            </div>
+                        </div>
+                        
+                        <!-- 3-Way Match UI -->
+                        <div class="p-6">
+                            <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+                                <!-- Invoice Info -->
+                                <div class="lg:col-span-1 space-y-4">
+                                    <div><label class="text-sm font-medium text-gray-500">Supplier</label><p id="fin-p2p-supplier" class="text-base text-gray-900"></p></div>
+                                    <div><label class="text-sm font-medium text-gray-500">PO Number</label><p id="fin-p2p-po" class="text-base text-gray-900"></p></div>
+                                    <div><label class="text-sm font-medium text-gray-500">Invoice Date</label><p id="fin-p2p-date" class="text-base text-gray-900"></p></div>
+                                    <div><label class="text-sm font-medium text-gray-500">Invoice Total</label><p id="fin-p2p-total" class="text-2xl font-bold text-gray-900"></p></div>
+                                </div>
+                                <!-- Match Lines -->
+                                <div class="lg:col-span-2 space-y-4" id="fin-p2p-match-lines">
+                                    <!-- JS will populate this -->
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+                
+                <!-- ============================================= -->
+                <!-- == FINANCE O2C (REVIEW) DETAILS VIEW      == -->
+                <!-- ============================================= -->
+                <section id="view-fin-o2c-details" class="hidden">
+                     <div class="bg-white rounded-lg shadow-sm border border-gray-200">
+                        <!-- Details Header -->
+                        <div class="p-4 border-b border-gray-200 flex justify-between items-center">
+                            <div>
+                                <button class="text-blue-600 hover:text-blue-800 flex items-center space-x-1 text-sm" onclick="navigateTo('view-fin-dashboard', document.querySelector('.nav-item[onclick*=\'view-fin-dashboard\']'))">
+                                    <svg class="w-4 h-4" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7" /></svg>
+                                    <span>Back to Dashboard</span>
+                                </button>
+                                <h2 id="fin-o2c-details-title" class="text-xl font-semibold text-gray-900 mt-2"></h2>
+                            </div>
+                            <div class="flex space-x-2">
+                                <button class="border border-gray-300 hover:bg-gray-100 text-gray-700 font-medium py-2 px-4 rounded-lg">Save Draft</button>
+                                <button class="bg-blue-600 hover:bg-blue-700 text-white font-medium py-2 px-4 rounded-lg flex items-center space-x-2">
+                                    <svg class="w-5 h-5" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" d="M6 12L3.269 3.126A59.768 59.768 0 0121.485 12 59.77 59.77 0 013.27 20.875L5.999 12zm0 0h7.5" /></svg>
+                                    <span>Send to Customer</span>
+                                </button>
+                            </div>
+                        </div>
+                        
+                        <!-- Invoice Review -->
+                        <div class="p-6">
+                            <div class="grid grid-cols-1 md:grid-cols-3 gap-4 mb-6">
+                                <div><label class="text-sm font-medium text-gray-500">Customer</label><p id="fin-o2c-customer" class="text-base text-gray-900"></p></div>
+                                <div><label class="text-sm font-medium text-gray-500">SO Number</label><p id="fin-o2c-so" class="text-base text-gray-900"></p></div>
+                                <div><label class="text-sm font-medium text-gray-500">Shipment ID</label><p id="fin-o2c-shipment" class="text-base text-gray-900"></p></div>
+                            </div>
+                            <!-- Line Items -->
+                            <table class="min-w-full divide-y divide-gray-200 border">
+                                <thead class="bg-gray-50">
+                                    <tr>
+                                        <th class="px-4 py-2 text-left text-xs font-medium text-gray-500 uppercase">Product ID</th>
+                                        <th class="px-4 py-2 text-left text-xs font-medium text-gray-500 uppercase">Description</th>
+                                        <th class="px-4 py-2 text-left text-xs font-medium text-gray-500 uppercase">Qty Shipped</th>
+                                        <th class="px-4 py-2 text-left text-xs font-medium text-gray-500 uppercase">Unit Price</th>
+                                        <th class="px-4 py-2 text-left text-xs font-medium text-gray-500 uppercase">Line Total</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="fin-o2c-lines-table" class="bg-white divide-y divide-gray-200">
+                                    <!-- JS will populate -->
+                                </tbody>
+                                <tfoot class="bg-gray-50">
+                                    <tr>
+                                        <td colspan="4" class="px-4 py-2 text-right text-sm font-medium text-gray-700">Subtotal</td>
+                                        <td id="fin-o2c-subtotal" class="px-4 py-2 text-left text-sm font-medium text-gray-900">$0.00</td>
+                                    </tr>
+                                    <tr>
+                                        <td colspan="4" class="px-4 py-2 text-right text-sm font-medium text-gray-700">Tax (8%)</td>
+                                        <td id="fin-o2c-tax" class="px-4 py-2 text-left text-sm font-medium text-gray-900">$0.00</td>
+                                    </tr>
+                                    <tr>
+                                        <td colspan="4" class="px-4 py-2 text-right text-base font-bold text-gray-900">TOTAL</td>
+                                        <td id="fin-o2c-total" class="px-4 py-2 text-left text-base font-bold text-gray-900">$0.00</td>
+                                    </tr>
+                                </tfoot>
+                            </table>
+                        </div>
+                    </div>
+                </section>
+
+
+            </main>
+        </div>
+    </div>
+
+    <script>
+        // --- MOCK DATA ---
+        const mockData = {
+             // HOME DATA (Site Manager View)
+            home: {
+                workOrders: [
+                    { id: 'WO-5001', product: 'Alpha-Series Engine', line: 'Line 2', status: 'Blocked (Material)', statusColor: 'text-red-600 bg-red-100', estComplete: '2025-10-23 18:00' },
+                    { id: 'WO-5002', product: 'Beta-Series Gearbox', line: 'Line 1', status: 'In Progress', statusColor: 'text-yellow-600 bg-yellow-100', estComplete: '2025-10-23 16:30' },
+                    { id: 'WO-5003', product: 'Alpha-Series Engine', line: 'Line 2', status: 'Scheduled', statusColor: 'text-gray-600 bg-gray-100', estComplete: '2025-10-24 10:00' },
+                ],
+                alerts: [
+                    { type: 'Critical', text: 'Material M-STE-102 Shortage for WO-5001', link: '#', iconColor: 'text-red-500' },
+                    { type: 'Warning', text: 'Upcoming Delivery DEL-4501 Delayed (Est. 1 hour)', link: '#', iconColor: 'text-yellow-500' },
+                    { type: 'Task', text: 'Approve Overtime Request for Line 1 Shift', link: '#', iconColor: 'text-blue-500' },
+                ]
+            },
+            // ENGINEERING DATA
+            ecrs: [
+                { id: 'ecr-1024', title: 'Upgrade A-1000 chassis mount to titanium', product: 'Alpha-Series Engine (A-1000)', status: 'Pending Review', statusColor: 'text-yellow-600 bg-yellow-100', requestor: 'Sarah Jenkins', date: '2025-10-22', reason: 'Current steel mount (P-102) shows fatigue in stress tests. Proposing move to titanium alloy (P-103) for improved durability and weight reduction. Procurement has provided initial costing.', bom: [ { action: 'REMOVE', id: 'M-STE-102', desc: 'P-102 Steel Chassis Mount', oldQty: 4, newQty: 0 }, { action: 'ADD', id: 'M-TIT-103', desc: 'P-103 Titanium Chassis Mount', oldQty: 0, newQty: 4 }, ], approvals: [ { id: 'app-1', dept: 'Procurement', status: 'Pending', user: 'David Chen' }, { id: 'app-2', dept: 'Manufacturing', status: 'Pending', user: 'Maria Garcia' }, { id: 'app-3', dept: 'Finance', status: 'Pending', user: 'Kenji Tanaka' }, ], history: [ { date: '2025-10-22 09:15', user: 'Sarah Jenkins', action: 'Created ECR Draft.'}, { date: '2025-10-22 11:30', user: 'Sarah Jenkins', action: 'Submitted for Review.'}, ] },
+                { id: 'ecr-1023', title: 'Update B-2000 internal gasket', product: 'Beta-Series Gearbox (B-2000)', status: 'Pending Implementation', statusColor: 'text-blue-600 bg-blue-100', requestor: 'Sarah Jenkins', date: '2025-10-20', reason: 'New gasket material (G-45B) available at 30% lower cost from approved supplier.', bom: [ { action: 'REMOVE', id: 'M-GSK-45A', desc: 'G-45A Rubber Gasket', oldQty: 1, newQty: 0 }, { action: 'ADD', id: 'M-GSK-45B', desc: 'G-45B Composite Gasket', oldQty: 0, newQty: 1 }, ], approvals: [ { id: 'app-4', dept: 'Procurement', status: 'Approved', user: 'David Chen' }, { id: 'app-5', dept: 'Manufacturing', status: 'Approved', user: 'Maria Garcia' }, { id: 'app-6', dept: 'Finance', status: 'Approved', user: 'Kenji Tanaka' }, ], history: [ { date: '2025-10-20 14:00', user: 'Sarah Jenkins', action: 'Created and Submitted ECR.'}, { date: '2025-10-21 10:00', user: 'David Chen', action: 'Approved (Procurement).'}, { date: '2025-10-21 13:30', user: 'Maria Garcia', action: 'Approved (Manufacturing).'}, { date: '2025-10-21 16:45', user: 'Kenji Tanaka', action: 'Approved (Finance).'}, { date: '2025-10-21 16:46', user: 'System', action: 'Status changed to Pending Implementation.'}, ] },
+                { id: 'ecr-1022', title: 'Adjust G-3000 housing screw tolerance', product: 'Gamma-Series Turbo (G-3000)', status: 'Draft', statusColor: 'text-gray-600 bg-gray-100', requestor: 'Sarah Jenkins', date: '2025-10-19', reason: 'Investigating faster assembly time by using alternative screw.', bom: [], approvals: [], history: [ { date: '2025-10-19 10:00', user: 'Sarah Jenkins', action: 'Created ECR Draft.'}, ] },
+            ],
+            approvals: [
+                { ecrId: 'ecr-1024', title: 'ECR-1024: Upgrade A-1000 chassis mount', dept: 'Procurement' },
+                { ecrId: 'ecr-1025', title: 'ECR-1025: New sensor for B-2000', dept: 'Finance' }
+            ],
+            
+            // QUALITY DATA
+            ncr: [
+                { id: 'ncr-301', problem: 'Cracked Casing', supplier: 'Apex Components', date: '2025-10-23', age: '0 days', status: 'Pending Inspection', statusColor: 'text-yellow-600 bg-yellow-100', material: 'M-CAS-200 (Turbo Housing)', po: 'PO-9001', delivery: 'DEL-4500', qty: 50, problemDesc: 'Box 3 of 5 was damaged on arrival. Visual inspection found 50 units with hairline cracks near the mounting bracket.', history: [{date: '2025-10-23 08:30', user: 'Mark (Warehouse)', action: 'Raised QA Alert 205.'}, {date: '2025-10-23 08:31', user: 'System', action: 'Created NCR-301. Assigned to QA Inspector Pool.'}] },
+                { id: 'ncr-300', problem: 'Incorrect Material', supplier: 'Component Solutions', date: '2025-10-22', age: '1 day', status: 'Pending Inspection', statusColor: 'text-yellow-600 bg-yellow-100', material: 'M-STE-102 (Steel Mount)', po: 'PO-9000', delivery: 'DEL-4498', qty: 200, problemDesc: 'Material certification shows incorrect steel grade (302 instead of 316).', history: [{date: '2025-10-22 14:00', user: 'Jane (Warehouse)', action: 'Raised QA Alert 204.'}, {date: '2025-10-22 14:01', user: 'System', action: 'Created NCR-300. Assigned to Li Wang.'}] },
+            ],
+            qaAlerts: [
+                { id: 'qa-205', problem: 'Cracked Casing', supplier: 'Apex Components', ncrId: 'ncr-301' },
+                { id: 'qa-204', problem: 'Incorrect Material', supplier: 'Component Solutions', ncrId: 'ncr-300' },
+            ],
+
+            // WAREHOUSE DATA
+            picks: [
+                { id: 'pick-801', type: 'Production', typeColor: 'bg-blue-100 text-blue-600', status: 'In-Progress', statusColor: 'text-yellow-600 bg-yellow-100', assigned: 'Mikey', age: '15 min', lines: 5, linesDone: 3, source: 'WO-5002' },
+                { id: 'pick-800', type: 'Shipment', typeColor: 'bg-green-100 text-green-600', status: 'Pending', statusColor: 'text-gray-600 bg-gray-100', assigned: 'Unassigned', age: '25 min', lines: 2, linesDone: 0, source: 'SO-10045' },
+                { id: 'pick-799', type: 'Production', typeColor: 'bg-blue-100 text-blue-600', status: 'Pending', statusColor: 'text-gray-600 bg-gray-100', assigned: 'Unassigned', age: '45 min', lines: 8, linesDone: 0, source: 'WO-5001' },
+            ],
+            workers: [
+                { name: 'Mikey', status: 'Active (PICK-801)', statusColor: 'text-green-600' },
+                { name: 'David', status: 'Idle', statusColor: 'text-gray-500' },
+                { name: 'Sarah', status: 'On Break', statusColor: 'text-yellow-600' },
+            ],
+
+            // FINANCE DATA
+            supplierInvoices: [
+                { id: 'inv-900A', supplier: 'Apex Components', amount: 15000.00, due: '2025-11-22', status: 'Mismatch', statusColor: 'text-red-600 bg-red-100', po: 'PO-9001', lines: [{ poQty: 100, delQty: 90, invQty: 100, price: 150.00, desc: 'M-CAS-200 Turbo Housing', match: false },] },
+                { id: 'inv-899B', supplier: 'Component Solutions', amount: 2000.00, due: '2025-11-21', status: 'Pending Match', statusColor: 'text-yellow-600 bg-yellow-100', po: 'PO-9000', lines: [{ poQty: 200, delQty: 200, invQty: 200, price: 10.00, desc: 'M-STE-102 Steel Mount', match: true },] },
+            ],
+            customerInvoices: [
+                { id: 'inv-C1002', customer: 'Global Motors', amount: 129600.00, shipDate: '2025-10-23', status: 'Pending Review', statusColor: 'text-yellow-600 bg-yellow-100', so: 'SO-10045', shipment: 'SH-3002', lines: [{id: 'P-A1000', desc: 'Alpha-Series Engine', qty: 10, price: 12000.00}] },
+                { id: 'inv-C1001', customer: 'AutoPro Inc.', amount: 64800.00, shipDate: '2025-10-22', status: 'Sent', statusColor: 'text-blue-600 bg-blue-100', so: 'SO-10044', shipment: 'SH-3001', lines: [{id: 'P-A1000', desc: 'Alpha-Series Engine', qty: 5, price: 12000.00}] },
+            ]
+        };
+
+        // --- GLOBAL APP STATE ---
+        const appState = {
+            currentView: 'view-home', // Start on the new home page
+            activeEcr: null,
+            activeNcr: null,
+            activeSuppInvoice: null,
+            activeCustInvoice: null,
+        };
+
+        // --- DOM ELEMENTS ---
+        const views = document.querySelectorAll('main > section');
+        const pageTitle = document.getElementById('page-title');
+        const navItems = document.querySelectorAll('.nav-item');
+
+        // --- VIEW NAVIGATION ---
+        function navigateTo(viewId, navElement) {
+            // Handle active nav
+            navItems.forEach(item => item.classList.remove('active'));
+            if(navElement) navElement.classList.add('active');
+
+            // Show the view
+            showView(viewId);
+        }
+        
+        function showView(viewId) {
+            views.forEach(view => {
+                if (view.id === viewId) {
+                    view.classList.remove('hidden');
+                } else {
+                    view.classList.add('hidden');
+                }
+            });
+
+            // Update Page Title & Render dashboards/views
+            if (viewId === 'view-home') {
+                 pageTitle.textContent = 'Home / Site 1 Overview';
+                 renderHomeDashboard();
+            } else if (viewId === 'view-supplier-lifecycle') { // Added Supplier Lifecycle
+                 pageTitle.textContent = 'Suppliers / OVERVIEW';
+                 // Potentially call a renderSupplierDashboard() function here later
+            } else if (viewId === 'view-dashboard') { // Engineering Dashboard
+                pageTitle.textContent = 'Engineering / ECR / OVERVIEW';
+                renderEngineeringDashboard();
+            } else if (viewId === 'view-new-ecr') {
+                pageTitle.textContent = 'Engineering / ECR / NEW REQUEST';
+                document.getElementById('new-bom-lines-container').innerHTML = ''; // Clear old lines
+                addBomLine(); // Add one fresh line
+            } else if (viewId === 'view-qa-dashboard') {
+                pageTitle.textContent = 'Quality / NCR / OVERVIEW';
+                renderQADashboard();
+            } else if (viewId === 'view-whs-dashboard') {
+                pageTitle.textContent = 'Warehouse / Site 1 / OVERVIEW';
+                renderWHSDashboard();
+            } else if (viewId === 'view-whs-mobile') {
+                pageTitle.textContent = 'Warehouse / Worker View / MY TASKS';
+                renderWHSMobileView();
+            } else if (viewId === 'view-fin-dashboard') {
+                pageTitle.textContent = 'Finance / AP-AR / OVERVIEW';
+                renderFINDashboard();
+                 // Ensure the first finance tab is active if navigating directly
+                switchTab('fin-p2p', document.querySelectorAll('.fin-tab-button'), document.querySelectorAll('.fin-tab-content'));
+            } 
+            // Add else if blocks for details views if needed, e.g., to set specific breadcrumbs
+             else if (viewId === 'view-ecr-details') {
+                 // Title set within showECRDetails
+             } else if (viewId === 'view-qa-details') {
+                 // Title set within showQADetails
+             } else if (viewId === 'view-fin-p2p-details') {
+                 // Title set within showFINP2PDetails
+             } else if (viewId === 'view-fin-o2c-details') {
+                // Title set within showFINO2CDetails
+             }
+        }
+        
+        // --- HOME DASHBOARD FUNCTIONS ---
+        function renderHomeDashboard() {
+             const prodTableBody = document.getElementById('home-prod-table-body');
+             const alertsList = document.getElementById('home-alerts-list');
+
+             prodTableBody.innerHTML = '';
+             mockData.home.workOrders.forEach(wo => {
+                 prodTableBody.innerHTML += `
+                     <tr class="hover:bg-gray-50">
+                        <td class="px-6 py-4 whitespace-nowrap text-sm font-medium text-blue-600">${wo.id}</td>
+                        <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-900">${wo.product}</td>
+                        <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500">${wo.line}</td>
+                        <td class="px-6 py-4 whitespace-nowrap text-sm">
+                            <span class="px-2 py-0.5 inline-flex text-xs leading-5 font-semibold rounded-full ${wo.statusColor}">
+                                ${wo.status}
+                            </span>
+                        </td>
+                        <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500">${wo.estComplete.split(' ')[1]}</td>
+                    </tr>
+                 `;
+             });
+
+             alertsList.innerHTML = '';
+             mockData.home.alerts.forEach(alert => {
+                 let icon = '';
+                 if (alert.type === 'Critical') icon = `<svg class="w-5 h-5 ${alert.iconColor}" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" d="M12 9v3.75m-9.303 3.376c-.866 1.5.217 3.374 1.948 3.374h14.71c1.73 0 2.813-1.874 1.948-3.374L13.949 3.378c-.866-1.5-3.032-1.5-3.898 0L2.697 16.126zM12 15.75h.007v.008H12v-.008z" /></svg>`;
+                 else if (alert.type === 'Warning') icon = `<svg class="w-5 h-5 ${alert.iconColor}" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" d="M12 9v3.75m9-.75a9 9 0 11-18 0 9 9 0 0118 0zm-9 3.75h.008v.008H12v-.008z" /></svg>`;
+                 else if (alert.type === 'Task') icon = `<svg class="w-5 h-5 ${alert.iconColor}" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" d="M9 12.75L11.25 15 15 9.75M21 12a9 9 0 11-18 0 9 9 0 0118 0z" /></svg>`;
+
+                 alertsList.innerHTML += `
+                    <div class="py-3 px-2 flex items-start space-x-3 hover:bg-gray-50 rounded-lg cursor-pointer">
+                        <div class="flex-shrink-0 mt-0.5">${icon}</div>
+                        <div>
+                            <p class="text-sm font-medium text-gray-900">${alert.type}: ${alert.text}</p>
+                            <a href="${alert.link}" class="text-xs text-blue-600 hover:underline">View Details</a>
+                        </div>
+                    </div>
+                 `;
+             });
+        }
+
+
+        // --- ENGINEERING FUNCTIONS ---
+        function renderEngineeringDashboard() {
+            const ecrTableBody = document.getElementById('ecr-table-body');
+            const approvalsList = document.getElementById('approvals-list');
+            
+            ecrTableBody.innerHTML = '';
+            mockData.ecrs.filter(e => e.status !== 'Implemented').forEach(ecr => {
+                ecrTableBody.innerHTML += `
+                    <tr class="hover:bg-gray-50 cursor-pointer" onclick="showECRDetails('${ecr.id}')">
+                        <td class="px-6 py-4 whitespace-nowrap text-sm font-medium text-blue-600">${ecr.id.split('-')[1]}</td>
+                        <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-900">${ecr.title}</td>
+                        <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500">${ecr.product}</td>
+                        <td class="px-6 py-4 whitespace-nowrap text-sm">
+                            <span class="px-2 py-0.5 inline-flex text-xs leading-5 font-semibold rounded-full ${ecr.statusColor}">
+                                ${ecr.status}
+                            </span>
+                        </td>
+                        <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500">${ecr.date}</td>
+                    </tr>
+                `;
+            });
+
+            approvalsList.innerHTML = '';
+            if (mockData.approvals.length === 0) {
+                approvalsList.innerHTML = `<p class="text-sm text-gray-500 text-center py-4">No pending approvals. Great job!</p>`;
+            } else {
+                mockData.approvals.forEach(app => {
+                    approvalsList.innerHTML += `
+                        <div class="py-3 hover:bg-gray-50 px-2 rounded-lg cursor-pointer" onclick="showECRDetails('${app.ecrId}', 'approvals')">
+                            <p class="text-sm font-medium text-gray-900">${app.title}</p>
+                            <p class="text-sm text-gray-500">Department: ${app.dept}</p>
+                        </div>
+                    `;
+                });
+            }
+        }
+
+        function showECRDetails(ecrId, defaultTab = 'summary') {
+            const ecr = mockData.ecrs.find(e => e.id === ecrId);
+            if (!ecr) return;
+            appState.activeEcr = ecr;
+
+            pageTitle.textContent = `Engineering / ECR / ECR-${ecr.id.split('-')[1]}`;
+            document.getElementById('details-title').textContent = ecr.title;
+            document.getElementById('details-product').textContent = ecr.product;
+            document.getElementById('details-requestor').textContent = ecr.requestor;
+            document.getElementById('details-status').innerHTML = `<span class="px-2 py-0.5 text-xs leading-5 font-semibold rounded-full ${ecr.statusColor}">${ecr.status}</span>`;
+            document.getElementById('details-reason').textContent = ecr.reason;
+
+            const bomTable = document.getElementById('details-bom-table');
+            bomTable.innerHTML = '';
+            ecr.bom.forEach(line => {
+                bomTable.innerHTML += `
+                    <tr>
+                        <td class="px-4 py-3 text-sm font-medium ${line.action === 'REMOVE' ? 'text-red-600' : 'text-green-600'}">${line.action}</td>
+                        <td class="px-4 py-3 text-sm text-gray-900">${line.id}</td>
+                        <td class="px-4 py-3 text-sm text-gray-700">${line.desc}</td>
+                        <td class="px-4 py-3 text-sm text-gray-500">${line.oldQty}</td>
+                        <td class="px-4 py-3 text-sm text-gray-900 font-medium">${line.newQty}</td>
+                    </tr>
+                `;
+            });
+
+            const approvalsList = document.getElementById('details-approvals-list');
+            approvalsList.innerHTML = '';
+            ecr.approvals.forEach(app => {
+                let statusIcon = '';
+                if(app.status === 'Pending') statusIcon = `<svg class="w-5 h-5 text-yellow-500" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" d="M12 6v6h4.5m4.5 0a9 9 0 11-18 0 9 9 0 0118 0z" /></svg>`;
+                if(app.status === 'Approved') statusIcon = `<svg class="w-5 h-5 text-green-500" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" d="M9 12.75L11.25 15 15 9.75M21 12a9 9 0 11-18 0 9 9 0 0118 0z" /></svg>`;
+                approvalsList.innerHTML += `
+                    <div class="flex items-center space-x-4 p-3 bg-gray-50 rounded-lg">
+                        <div class="flex-shrink-0">${statusIcon}</div>
+                        <div>
+                            <p class="text-sm font-medium text-gray-900">${app.dept}</p>
+                            <p class="text-sm text-gray-500">${app.status} (Assigned to: ${app.user})</p>
+                        </div>
+                    </div>
+                `;
+            });
+
+            const historyList = document.getElementById('details-history-list');
+            historyList.innerHTML = '';
+            ecr.history.forEach(item => {
+                historyList.innerHTML += `
+                    <div class="flex space-x-3">
+                        <div class="flex-shrink-0"><span class="w-8 h-8 rounded-full bg-gray-200 text-gray-600 flex items-center justify-center text-xs font-medium">${item.user.substring(0,1)}</span></div>
+                        <div>
+                            <p class="text-sm"><span class="font-medium text-gray-900">${item.user}</span> ${item.action.toLowerCase()}</p>
+                            <p class="text-xs text-gray-500">${item.date}</p>
+                        </div>
+                    </div>
+                `;
+            });
+
+            showView('view-ecr-details');
+            switchTab('summary', document.querySelectorAll('.tab-button'), document.querySelectorAll('.tab-content'));
+        }
+
+        function addBomLine() {
+            const container = document.getElementById('new-bom-lines-container');
+             if (!container) return; // Only run if on the correct view
+            const newLine = document.createElement('div');
+            newLine.className = 'grid grid-cols-1 md:grid-cols-12 gap-4 p-4 border rounded-lg';
+            newLine.innerHTML = `
+                <div class="md:col-span-2"><label class="block text-xs font-medium text-gray-700">Action</label><select class="mt-1 block w-full border border-gray-300 rounded-lg shadow-sm py-2 px-3 text-sm focus:outline-none focus:ring-blue-500 focus:border-blue-500"><option>ADD</option><option>REMOVE</option><option>MODIFY</option></select></div>
+                <div class="md:col-span-3"><label class="block text-xs font-medium text-gray-700">Material ID</label><input type="text" class="mt-1 block w-full border border-gray-300 rounded-lg shadow-sm py-2 px-3 text-sm" placeholder="M-STE-102"></div>
+                <div class="md:col-span-4"><label class="block text-xs font-medium text-gray-700">Description</label><input type="text" class="mt-1 block w-full border border-gray-300 rounded-lg shadow-sm py-2 px-3 text-sm" placeholder="Steel Chassis Mount"></div>
+                <div class="md:col-span-1"><label class="block text-xs font-medium text-gray-700">Old Qty</label><input type="number" class="mt-1 block w-full border border-gray-300 rounded-lg shadow-sm py-2 px-3 text-sm" value="0"></div>
+                <div class="md:col-span-1"><label class="block text-xs font-medium text-gray-700">New Qty</label><input type="number" class="mt-1 block w-full border border-gray-300 rounded-lg shadow-sm py-2 px-3 text-sm" value="0"></div>
+                <div class="md:col-span-1 flex items-end"><button class="text-red-500 hover:text-red-700" onclick="this.parentElement.parentElement.remove()"><svg class="w-6 h-6" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" d="M15 12H9m12 0a9 9 0 11-18 0 9 9 0 0118 0z" /></svg></button></div>
+            `;
+            container.appendChild(newLine);
+        }
+
+        // --- QUALITY FUNCTIONS ---
+        function renderQADashboard() {
+            const qaTableBody = document.getElementById('qa-table-body');
+            const qaAlertsList = document.getElementById('qa-alerts-list');
+
+            qaTableBody.innerHTML = '';
+            mockData.ncr.forEach(ncr => {
+                qaTableBody.innerHTML += `
+                    <tr class="hover:bg-gray-50 cursor-pointer" onclick="showQADetails('${ncr.id}')">
+                        <td class="px-6 py-4 whitespace-nowrap text-sm font-medium text-blue-600">${ncr.id.split('-')[1]}</td>
+                        <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-900">${ncr.problem}</td>
+                        <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500">${ncr.supplier}</td>
+                        <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500">${ncr.date}</td>
+                        <td class="px-6 py-4 whitespace-nowrap text-sm text-red-600">${ncr.age}</td>
+                    </tr>
+                `;
+            });
+
+            qaAlertsList.innerHTML = '';
+            mockData.qaAlerts.forEach(alert => {
+                qaAlertsList.innerHTML += `
+                    <div class="py-3 hover:bg-gray-50 px-2 rounded-lg cursor-pointer" onclick="showQADetails('${alert.ncrId}')">
+                        <p class="text-sm font-medium text-gray-900">${alert.problem} (Alert ID: ${alert.id.split('-')[1]})</p>
+                        <p class="text-sm text-gray-500">From: ${alert.supplier}</p>
+                    </div>
+                `;
+            });
+        }
+
+        function showQADetails(ncrId, defaultTab = 'qa-summary') {
+            const ncr = mockData.ncr.find(n => n.id === ncrId);
+            if (!ncr) return;
+            appState.activeNcr = ncr;
+
+            pageTitle.textContent = `Quality / NCR / NCR-${ncr.id.split('-')[1]}`;
+            document.getElementById('qa-details-title').textContent = `NCR-${ncr.id.split('-')[1]}: ${ncr.problem}`;
+            document.getElementById('qa-details-supplier').textContent = ncr.supplier;
+            document.getElementById('qa-details-material').textContent = ncr.material;
+            document.getElementById('qa-details-status').innerHTML = `<span class="px-2 py-0.5 text-xs leading-5 font-semibold rounded-full ${ncr.statusColor}">${ncr.status}</span>`;
+            document.getElementById('qa-details-po').textContent = ncr.po;
+            document.getElementById('qa-details-delivery').textContent = ncr.delivery;
+            document.getElementById('qa-details-qty').textContent = ncr.qty;
+            document.getElementById('qa-details-problem').textContent = ncr.problemDesc;
+
+            const historyList = document.getElementById('qa-details-history-list');
+            historyList.innerHTML = '';
+            ncr.history.forEach(item => {
+                historyList.innerHTML += `
+                    <div class="flex space-x-3">
+                        <div class="flex-shrink-0"><span class="w-8 h-8 rounded-full bg-gray-200 text-gray-600 flex items-center justify-center text-xs font-medium">${item.user.substring(0,1)}</span></div>
+                        <div>
+                            <p class="text-sm"><span class="font-medium text-gray-900">${item.user}</span> ${item.action.toLowerCase()}</p>
+                            <p class="text-xs text-gray-500">${item.date}</p>
+                        </div>
+                    </div>
+                `;
+            });
+
+            showView('view-qa-details');
+            switchTab('qa-summary', document.querySelectorAll('.qa-tab-button'), document.querySelectorAll('.qa-tab-content'));
+        }
+
+        // --- WAREHOUSE FUNCTIONS ---
+        function renderWHSDashboard() {
+            const whsTableBody = document.getElementById('whs-table-body');
+            const whsWorkerList = document.getElementById('whs-worker-list');
+            
+            whsTableBody.innerHTML = '';
+            mockData.picks.forEach(pick => {
+                whsTableBody.innerHTML += `
+                    <tr class="hover:bg-gray-50 cursor-pointer">
+                        <td class="px-6 py-4 whitespace-nowrap text-sm font-medium text-blue-600">${pick.id.split('-')[1]}</td>
+                        <td class="px-6 py-4 whitespace-nowrap text-sm">
+                            <span class="px-2 py-0.5 inline-flex text-xs leading-5 font-semibold rounded-full ${pick.typeColor}">
+                                ${pick.type}
+                            </span>
+                        </td>
+                        <td class="px-6 py-4 whitespace-nowrap text-sm">
+                            <span class="px-2 py-0.5 inline-flex text-xs leading-5 font-semibold rounded-full ${pick.statusColor}">
+                                ${pick.status}
+                            </span>
+                        </td>
+                        <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-700">${pick.assigned}</td>
+                        <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500">${pick.age}</td>
+                    </tr>
+                `;
+            });
+
+            whsWorkerList.innerHTML = '';
+            mockData.workers.forEach(worker => {
+                whsWorkerList.innerHTML += `
+                    <div class="py-3 px-2 flex justify-between items-center">
+                        <p class="text-sm font-medium text-gray-900">${worker.name}</p>
+                        <p class="text-sm ${worker.statusColor}">${worker.status}</p>
+                    </div>
+                `;
+            });
+        }
+        
+        function renderWHSMobileView() {
+            const mobileList = document.getElementById('whs-mobile-list');
+            mobileList.innerHTML = '';
+            mockData.picks.filter(p => p.status === 'Pending').forEach(pick => {
+                 mobileList.innerHTML += `
+                    <div class="p-3 border border-gray-200 rounded-lg">
+                        <div class="flex justify-between items-center">
+                            <span class="text-base font-bold text-gray-800">${pick.id.toUpperCase()}</span>
+                            <span class="px-2 py-0.5 text-xs font-semibold rounded-full ${pick.typeColor}">${pick.type}</span>
+                        </div>
+                        <p class="text-sm text-gray-600">For: ${pick.source} (${pick.lines} lines)</p>
+                        <button class="mt-2 w-full bg-gray-600 hover:bg-gray-700 text-white font-medium py-2 px-3 rounded-lg text-sm">Claim Pick</button>
+                    </div>
+                 `;
+            });
+        }
+
+        // --- FINANCE FUNCTIONS ---
+        function renderFINDashboard() {
+            const p2pTable = document.getElementById('fin-p2p-table-body');
+            p2pTable.innerHTML = '';
+            mockData.supplierInvoices.forEach(inv => {
+                p2pTable.innerHTML += `
+                    <tr class="hover:bg-gray-50 cursor-pointer" onclick="showFINP2PDetails('${inv.id}')">
+                        <td class="px-6 py-4 whitespace-nowrap text-sm font-medium text-blue-600">${inv.id.split('-')[1]}</td>
+                        <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-700">${inv.supplier}</td>
+                        <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-900">$${inv.amount.toFixed(2)}</td>
+                        <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500">${inv.due}</td>
+                        <td class="px-6 py-4 whitespace-nowrap text-sm">
+                            <span class="px-2 py-0.5 inline-flex text-xs leading-5 font-semibold rounded-full ${inv.statusColor}">
+                                ${inv.status}
+                            </span>
+                        </td>
+                    </tr>
+                `;
+            });
+
+            const o2cTable = document.getElementById('fin-o2c-table-body');
+            o2cTable.innerHTML = '';
+            mockData.customerInvoices.forEach(inv => {
+                o2cTable.innerHTML += `
+                    <tr class="hover:bg-gray-50 cursor-pointer" onclick="showFINO2CDetails('${inv.id}')">
+                        <td class="px-6 py-4 whitespace-nowrap text-sm font-medium text-blue-600">${inv.id.split('-')[1]}</td>
+                        <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-700">${inv.customer}</td>
+                        <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-900">$${inv.amount.toFixed(2)}</td>
+                        <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500">${inv.shipDate}</td>
+                        <td class="px-6 py-4 whitespace-nowrap text-sm">
+                            <span class="px-2 py-0.5 inline-flex text-xs leading-5 font-semibold rounded-full ${inv.statusColor}">
+                                ${inv.status}
+                            </span>
+                        </td>
+                    </tr>
+                `;
+            });
+        }
+        
+        function showFINP2PDetails(invId) {
+            const inv = mockData.supplierInvoices.find(i => i.id === invId);
+            if (!inv) return;
+            appState.activeSuppInvoice = inv;
+            
+            pageTitle.textContent = `Finance / AP / Match INV-${inv.id.split('-')[1]}`;
+            document.getElementById('fin-p2p-details-title').textContent = `Match Invoice ${inv.id.split('-')[1]}`;
+            document.getElementById('fin-p2p-supplier').textContent = inv.supplier;
+            document.getElementById('fin-p2p-po').textContent = inv.po;
+            document.getElementById('fin-p2p-date').textContent = inv.due; // Should be invoice date, corrected data needed
+            document.getElementById('fin-p2p-total').textContent = `$${inv.amount.toFixed(2)}`;
+            
+            const linesContainer = document.getElementById('fin-p2p-match-lines');
+            linesContainer.innerHTML = '';
+            inv.lines.forEach(line => {
+                const matchClass = line.match ? 'match' : 'mismatch';
+                const matchIcon = line.match 
+                    ? `<svg class="w-6 h-6 text-green-600" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" d="M9 12.75L11.25 15 15 9.75M21 12a9 9 0 11-18 0 9 9 0 0118 0z" /></svg>`
+                    : `<svg class="w-6 h-6 text-red-600" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" d="M12 9v3.75m9-.75a9 9 0 11-18 0 9 9 0 0118 0zm-9 3.75h.008v.008H12v-.008z" /></svg>`;
+                
+                linesContainer.innerHTML += `
+                    <div class="match-line ${matchClass}">
+                        <div class="match-line-icon">${matchIcon}</div>
+                        <p class="text-sm font-semibold text-gray-900">${line.desc} (${line.id ?? 'N/A'})</p> <!-- Added fallback for missing ID -->
+                        <div class="mt-2 grid grid-cols-3 gap-2 text-sm">
+                            <div><span class="font-medium text-gray-600">PO:</span> ${line.poQty} units @ $${line.price.toFixed(2)}</div>
+                            <div><span class="font-medium text-gray-600">Received:</span> ${line.delQty} units</div>
+                            <div><span class="font-medium text-gray-600">Invoiced:</span> ${line.invQty} units</div>
+                        </div>
+                         ${!line.match ? '<p class="mt-2 text-xs text-red-700">Mismatch detected: Quantity Received does not match Quantity Invoiced.</p>' : ''}
+                    </div>
+                `;
+            });
+
+            showView('view-fin-p2p-details');
+        }
+        
+        function showFINO2CDetails(invId) {
+            const inv = mockData.customerInvoices.find(i => i.id === invId);
+            if (!inv) return;
+            appState.activeCustInvoice = inv;
+            
+            pageTitle.textContent = `Finance / AR / Review INV-${inv.id.split('-')[1]}`;
+            document.getElementById('fin-o2c-details-title').textContent = `Review Invoice ${inv.id.split('-')[1]}`;
+            document.getElementById('fin-o2c-customer').textContent = inv.customer;
+            document.getElementById('fin-o2c-so').textContent = inv.so;
+            document.getElementById('fin-o2c-shipment').textContent = inv.shipment;
+
+            const linesTable = document.getElementById('fin-o2c-lines-table');
+            linesTable.innerHTML = '';
+            let subtotal = 0;
+            inv.lines.forEach(line => {
+                const lineTotal = line.qty * line.price;
+                subtotal += lineTotal;
+                linesTable.innerHTML += `
+                    <tr>
+                        <td class="px-4 py-3 text-sm text-gray-900">${line.id}</td>
+                        <td class="px-4 py-3 text-sm text-gray-700">${line.desc}</td>
+                        <td class="px-4 py-3 text-sm text-gray-700">${line.qty}</td>
+                        <td class="px-4 py-3 text-sm text-gray-700">$${line.price.toFixed(2)}</td>
+                        <td class="px-4 py-3 text-sm text-gray-900 font-medium">$${lineTotal.toFixed(2)}</td>
+                    </tr>
+                `;
+            });
+            
+            const tax = subtotal * 0.08;
+            const total = subtotal + tax;
+            document.getElementById('fin-o2c-subtotal').textContent = `$${subtotal.toFixed(2)}`;
+            document.getElementById('fin-o2c-tax').textContent = `$${tax.toFixed(2)}`;
+            document.getElementById('fin-o2c-total').textContent = `$${total.toFixed(2)}`;
+
+            showView('view-fin-o2c-details');
+        }
+
+        // --- TAB SWITCHING LOGIC ---
+        function initializeTabs(tabButtonClass, tabContentClass) {
+            const tabButtons = document.querySelectorAll(`.${tabButtonClass}`);
+            const tabContents = document.querySelectorAll(`.${tabContentClass}`);
+            
+            tabButtons.forEach(button => {
+                // Add base styling
+                button.classList.add('py-4', 'px-1', 'text-sm', 'font-medium', 'text-gray-500', 'hover:text-gray-700', 'border-b-2', 'border-transparent', 'hover:border-gray-300');
+                
+                button.addEventListener('click', () => {
+                    switchTab(button.dataset.tab, tabButtons, tabContents);
+                });
+            });
+        }
+        
+        function switchTab(tabId, tabButtons, tabContents) {
+            tabButtons.forEach(btn => {
+                if (btn.dataset.tab === tabId) {
+                    btn.classList.add('active');
+                } else {
+                    btn.classList.remove('active');
+                }
+            });
+            tabContents.forEach(content => {
+                // Adjust ID matching for different tab groups
+                let contentId = content.id.startsWith('tab-') ? content.id.substring(4) : content.id; 
+                if (contentId === tabId) {
+                    content.classList.remove('hidden');
+                } else {
+                    content.classList.add('hidden');
+                }
+            });
+        }
+
+        // --- INITIALIZATION ---
+        document.addEventListener('DOMContentLoaded', () => {
+            // Initialize all tab groups
+            initializeTabs('tab-button', 'tab-content'); // Engineering
+            initializeTabs('qa-tab-button', 'qa-tab-content'); // Quality
+            initializeTabs('fin-tab-button', 'fin-tab-content'); // Finance
+
+            // Set initial view to Home
+            navigateTo('view-home', document.querySelector('.nav-item[onclick*=\'view-home\']')); 
+        });
+    </script>
+</body>
+</html>
+
